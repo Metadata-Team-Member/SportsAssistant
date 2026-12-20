@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.DutiesPage"
+             Title="Parent Duty Roster">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="12" RowSpacing="10">
+        <Border Grid.Row="0" Style="{StaticResource DarkCard}" Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label x:Name="EventHeaderLabel" FontSize="16" FontAttributes="Bold" />
+                <Label Text="Assign weekly parent jobs and share a 1-tap reminder to the group chat." FontSize="12" TextColor="{StaticResource TextSecondary}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout x:Name="DutiesContainer" Spacing="10" />
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <Button Grid.Row="0" Grid.Column="0" Text="+ Add Duty" Style="{StaticResource SecondaryButton}" Clicked="OnAddDutyClicked" />
+            <Button Grid.Row="0" Grid.Column="1" Text="💾 Save Duties" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnSaveAllClicked" />
+            <Button Grid.Row="1" Grid.ColumnSpan="2" Text="📣 Preview &amp; Share Duty Reminder" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" Clicked="OnShareReminderClicked" />
+        </Grid>
+    </Grid>
+</ContentPage>

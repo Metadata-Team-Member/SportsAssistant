@@ -4,34 +4,59 @@
              x:Class="SportsAssist.Pages.EventsPage"
              Title="Games &amp; Training">
 
-    <Grid RowDefinitions="Auto,*" Padding="10">
-        <Button Grid.Row="0" Text="+ Add Game or Training" Clicked="OnAddEventClicked"
-                BackgroundColor="#512BD4" TextColor="White" Margin="0,0,0,10" />
+    <Grid RowDefinitions="Auto,*" Padding="12" RowSpacing="10">
+        <Button Grid.Row="0" Text="+ Add Game or Training" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnAddEventClicked" />
 
-        <CollectionView x:Name="EventsList" Grid.Row="1">
+        <CollectionView Grid.Row="1" x:Name="EventsList" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource DarkCard}" VerticalOptions="Center" Margin="10,30">
+                    <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                        <Label Text="No games or training yet" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="Tap '+ Add Game or Training' above to schedule your season." FontSize="13" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <SwipeView>
-                        <SwipeView.RightItems>
-                            <SwipeItems>
-                                <SwipeItem Text="Attendance" BackgroundColor="#2B9348" Invoked="OnAttendanceInvoked" />
-                                <SwipeItem Text="Edit" BackgroundColor="Orange" Invoked="OnEditInvoked" />
-                                <SwipeItem Text="Delete" BackgroundColor="Red" Invoked="OnDeleteInvoked" />
-                            </SwipeItems>
-                        </SwipeView.RightItems>
-                        <Frame Margin="0,4" Padding="12">
-                            <VerticalStackLayout>
-                                <HorizontalStackLayout>
-                                    <Label Text="{Binding Type}" FontAttributes="Bold" TextColor="#512BD4" />
-                                    <Label Text="{Binding Date}" Margin="10,0" />
-                                    <Label Text="{Binding Result}" HorizontalOptions="EndAndExpand" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
-                                <Label Text="{Binding Title}" FontSize="16" />
-                                <Label Text="{Binding Opponent}" FontSize="13" TextColor="Gray" />
-                                <Label Text="{Binding Location}" FontSize="12" />
-                            </VerticalStackLayout>
-                        </Frame>
-                    </SwipeView>
+                    <Border Style="{StaticResource DarkCard}" Margin="0,0,0,12">
+                        <VerticalStackLayout Spacing="8">
+                            <!-- Header row -->
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0" BackgroundColor="{Binding TypeBadgeColor}" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="8,3" VerticalOptions="Center">
+                                    <Label Text="{Binding TypeBadge}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextOnBright}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding DateTimeDisplay}" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalTextAlignment="End" />
+                                <Border Grid.Column="2" BackgroundColor="#0B1120" Stroke="{StaticResource AccentGold}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="8,2" IsVisible="{Binding HasResult}">
+                                    <Label Text="{Binding Result}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+                                </Border>
+                            </Grid>
+
+                            <Label Text="{Binding Title}" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding OpponentDisplay}" IsVisible="{Binding HasOpponent}" FontSize="13" TextColor="{StaticResource AccentSky}" FontAttributes="Bold" />
+                            <Label Text="{Binding LocationDisplay, StringFormat='📍 {0}'}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                            <Label Text="{Binding RsvpSummary}" IsVisible="{Binding HasRsvpSummary}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" />
+
+                            <!-- Primary Event Action Buttons -->
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="✓ RSVP/Att" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="11" Padding="4,0" Clicked="OnAttendanceClicked" />
+                                <Button Grid.Column="1" Text="🍊 Duties" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="11" Padding="4,0" Clicked="OnDutiesClicked" />
+                                <Button Grid.Column="2" Text="⏱️ Match-Day" BackgroundColor="{StaticResource AccentTeal}" TextColor="{StaticResource TextOnBright}" HeightRequest="38" FontSize="11" Padding="4,0" IsVisible="{Binding IsGame}" Clicked="OnMatchDayClicked" />
+                            </Grid>
+
+                            <!-- Map Buttons (only when pinned) -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="6" IsVisible="{Binding HasCoordinates}">
+                                <Button Grid.Column="0" Text="🧭 Directions" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="12" Padding="6,0" Clicked="OnDirectionsClicked" />
+                                <Button Grid.Column="1" Text="📍 Share Map" Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="6,0" Clicked="OnShareMapClicked" />
+                            </Grid>
+
+                            <!-- Bottom Utilities -->
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="📣 Parent Update" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="12" Padding="8,0" Clicked="OnParentUpdateClicked" />
+                                <Button Grid.Column="1" Text="✏️ Edit" Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="12" Padding="10,0" Clicked="OnEditClicked" />
+                                <Button Grid.Column="2" Text="🗑️" Style="{StaticResource DangerButton}" WidthRequest="42" HeightRequest="36" Padding="0" Clicked="OnDeleteClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

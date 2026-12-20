@@ -5,18 +5,45 @@
              Title="SportsAssist">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
-            <Label Text="Kids Sports Coach Assistant" Style="{StaticResource Headline}" HorizontalOptions="Center" />
-            <Label Text="Seasons • Rosters • Games • Attendance" HorizontalOptions="Center" FontSize="15" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <!-- Active Season Selector Card -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="ACTIVE SEASON" Style="{StaticResource SectionTitle}" />
+                        <Label x:Name="ActiveSeasonLabel" Text="No season selected" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                        <Label x:Name="StatusLabel" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Switch" Style="{StaticResource SecondaryButton}" Clicked="OnSwitchSeasonClicked" VerticalOptions="Center" />
+                </Grid>
+            </Border>
 
-            <Button Text="Seasons &amp; Sports" Clicked="OnSeasonsClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="48" />
-            <Button Text="Team Roster" Clicked="OnRosterClicked" BackgroundColor="#2B9348" TextColor="White" HeightRequest="48" />
-            <Button Text="Games &amp; Training" Clicked="OnEventsClicked" BackgroundColor="#E07A5F" TextColor="White" HeightRequest="48" />
-            <Button Text="Season Summary" Clicked="OnSummaryClicked" BackgroundColor="#7209B7" TextColor="White" HeightRequest="48" />
-            <Button Text="Copy Roster to New Season" Clicked="OnCopyRosterClicked" BackgroundColor="#3D5A80" TextColor="White" HeightRequest="48" />
+            <!-- Primary Actions Grid -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto">
+                <Button Grid.Row="0" Grid.Column="0" Text="🪪 Team Roster" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnRosterClicked" />
+                <Button Grid.Row="0" Grid.Column="1" Text="🏟️ Oval Formations" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnFormationsClicked" />
 
-            <Label x:Name="StatusLabel" HorizontalOptions="Center" Margin="0,15" />
-            <Label Text="Tip: All data stays on this phone. Export CSVs to share with parents." FontSize="12" TextColor="Gray" HorizontalOptions="Center" />
+                <Button Grid.Row="1" Grid.Column="0" Text="📅 Games &amp; Training" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnEventsClicked" />
+                <Button Grid.Row="1" Grid.Column="1" Text="⏱️ Match-Day Live" BackgroundColor="{StaticResource AccentTeal}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnMatchDayClicked" />
+
+                <Button Grid.Row="2" Grid.Column="0" Text="🏆 Leaderboard" BackgroundColor="{StaticResource AccentRoyal}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnLeaderboardClicked" />
+                <Button Grid.Row="2" Grid.Column="1" Text="📊 Season Summary" Style="{StaticResource SecondaryButton}" HeightRequest="54" Clicked="OnSummaryClicked" />
+
+                <Button Grid.Row="3" Grid.Column="0" Text="🍊 Parent Duties" Style="{StaticResource SecondaryButton}" HeightRequest="50" Clicked="OnDutiesClicked" />
+                <Button Grid.Row="3" Grid.Column="1" Text="✚ Medical / ICE" Style="{StaticResource DangerButton}" HeightRequest="50" Clicked="OnMedicalClicked" />
+            </Grid>
+
+            <!-- Management & Setup -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="SETUP &amp; DATA" Style="{StaticResource SectionTitle}" />
+                    <Button Text="⚙️ Seasons &amp; Sports" Style="{StaticResource SecondaryButton}" Clicked="OnSeasonsClicked" />
+                    <Button Text="📥 Starter Templates &amp; Excel/CSV Import" Style="{StaticResource SecondaryButton}" Clicked="OnImportExportClicked" />
+                    <Button Text="📋 Copy Roster to New Season" Style="{StaticResource SecondaryButton}" Clicked="OnCopyRosterClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="All team &amp; player records stay private on this device. Internet is used only for OpenStreetMap." FontSize="11" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" Margin="4,4,4,12" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

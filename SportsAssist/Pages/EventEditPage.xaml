@@ -2,30 +2,90 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SportsAssist.Pages.EventEditPage"
-             Title="Event">
+             Title="Event Details">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
-            <Picker x:Name="TypePicker" Title="Type">
-                <Picker.ItemsSource>
-                    <x:Array Type="{x:Type x:String}">
-                        <x:String>Game</x:String>
-                        <x:String>Training</x:String>
-                        <x:String>Other</x:String>
-                    </x:Array>
-                </Picker.ItemsSource>
-            </Picker>
-            <Entry x:Name="TitleEntry" Placeholder="Title (e.g. vs Tigers, Tuesday Training)" />
-            <Entry x:Name="DateEntry" Placeholder="Date (YYYY-MM-DD)" />
-            <Entry x:Name="TimeEntry" Placeholder="Time (e.g. 18:00)" />
-            <Entry x:Name="LocationEntry" Placeholder="Location / Ground" />
-            <Entry x:Name="OpponentEntry" Placeholder="Opponent (for games)" />
-            <HorizontalStackLayout Spacing="10">
-                <Entry x:Name="OurScoreEntry" Placeholder="Our Score" Keyboard="Numeric" WidthRequest="100" />
-                <Entry x:Name="TheirScoreEntry" Placeholder="Their Score" Keyboard="Numeric" WidthRequest="100" />
-            </HorizontalStackLayout>
-            <Editor x:Name="NotesEditor" Placeholder="Notes (result summary, key moments, etc.)" HeightRequest="100" />
-            <Button Text="Save Event" Clicked="OnSaveClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="50" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="EVENT DETAILS" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="Type" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}">
+                        <Picker x:Name="TypePicker">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>Game</x:String>
+                                    <x:String>Training</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                    </Border>
+
+                    <Label Text="Title *" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="TitleEntry" Placeholder="e.g. Round 3 vs Tigers" /></Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Date * (YYYY-MM-DD)" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="DateEntry" Placeholder="2026-05-02" /></Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Time" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="TimeEntry" Placeholder="09:30" /></Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- OpenStreetMap Location / Ground Picker -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentSky}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="LOCATION / GROUND (OPENSTREETMAP)" Style="{StaticResource SectionTitle}" />
+
+                    <Border Style="{StaticResource InputBorder}">
+                        <Entry x:Name="LocationEntry" Placeholder="Ground / oval / park name" />
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Button Grid.Column="0" Text="🗺️ Pick on Map (OpenStreetMap)" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" Clicked="OnPickMapClicked" />
+                        <Button Grid.Column="1" x:Name="ClearPinBtn" Text="Clear Pin" Style="{StaticResource SecondaryButton}" IsVisible="False" Clicked="OnClearPinClicked" />
+                    </Grid>
+
+                    <Label x:Name="CoordsLabel" FontSize="12" TextColor="{StaticResource AccentEmerald}" IsVisible="False" />
+
+                    <Label x:Name="SavedGroundsHeader" Text="Saved Favourite Grounds (tap to select):" FontSize="11" TextColor="{StaticResource TextSecondary}" IsVisible="False" />
+                    <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout x:Name="SavedGroundsBar" Spacing="8" />
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Game Details -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="OPPONENT &amp; SCORE" Style="{StaticResource SectionTitle}" />
+
+                    <Label Text="Opponent" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="OpponentEntry" Placeholder="Opponent team name" /></Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Our Score" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="OurScoreEntry" Placeholder="0" Keyboard="Numeric" /></Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Their Score" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="TheirScoreEntry" Placeholder="0" Keyboard="Numeric" /></Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Notes" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Editor x:Name="NotesEditor" Placeholder="Coach notes, uniform colour, arrival time..." HeightRequest="80" /></Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="✓ Save Event" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="50" Clicked="OnSaveClicked" Margin="0,4,0,20" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -1,5 +1,6 @@
 using SportsAssist.Data;
 using SportsAssist.Models;
+using SportsAssist.Services;
 
 namespace SportsAssist.Pages;
 
@@ -7,44 +8,75 @@ public partial class SeasonSummaryPage : ContentPage
 {
     private readonly DatabaseService _db;
     private readonly int _seasonId;
+    private readonly string _seasonName;
+    private SeasonSummaryReport _report = new();
 
     public SeasonSummaryPage(DatabaseService db, int seasonId, string seasonName)
     {
         InitializeComponent();
         _db = db;
         _seasonId = seasonId;
-        SeasonTitle.Text = seasonName;
+        _seasonName = seasonName;
+        LoadSummary();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
         LoadSummary();
     }
 
     private void LoadSummary()
     {
-        var events = _db.GetEvents(_seasonId);
-        int wins = 0, losses = 0, draws = 0;
-        foreach (var e in events.Where(x => x.Type == "Game" && x.OurScore.HasValue && x.TheirScore.HasValue))
+        _report = _db.BuildSeasonSummary(_seasonId, _seasonName);
+        SeasonTitle.Text = string.IsNullOrWhiteSpace(_report.SportName)
+            ? _report.SeasonName
+            : $"{_report.SeasonName} • {_report.SportName}";
+
+        RecordLabel.Text = $"{_report.GamesCount} Games  •  {_report.Wins}W – {_report.Losses}L – {_report.Draws}D";
+        var diffSign = _report.ScoreDiff >= 0 ? "+" : "";
+        ScoringLabel.Text = $"Score For: {_report.ScoreFor}  •  Against: {_report.ScoreAgainst}  •  Diff: {diffSign}{_report.ScoreDiff}  •  Best Win: {_report.BestWinText}";
+        AttendanceLabel.Text = $"Avg Attendance: {_report.AvgAttendancePercent}% ({_report.TotalPresent}/{_report.TotalPossible} sessions)";
+
+        TopScorerLabel.Text = $"⚽ Top Scorer: {_report.TopScorerText}";
+        BestAttLabel.Text = $"✅ Best Attendance: {_report.BestAttendanceText}";
+        MvpLeaderLabel.Text = $"★ Effort / MVP: {_report.MvpLeaderText}";
+
+        BindableLayout.SetItemsSource(StatsContainer, _report.PlayerStats);
+    }
+
+    private async void OnLeaderboardClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new LeaderboardPage(_db, _seasonId, _seasonName));
+
+    private async void OnImportExportClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new ImportExportPage(_db, _seasonId, _seasonName));
+
+    private async void OnExportPdfClicked(object sender, EventArgs e)
+    {
+        try
         {
-            if (e.OurScore > e.TheirScore) wins++;
-            else if (e.OurScore < e.TheirScore) losses++;
-            else draws++;
+            var artifact = ExportRenderer.RenderSeasonSummaryPdf(_report);
+            await Navigation.PushAsync(new ExportPreviewPage(artifact));
         }
-        RecordLabel.Text = $"Games: {wins}W - {losses}L - {draws}D";
-
-        // Attendance %
-        int totalPossible = 0, totalPresent = 0;
-        foreach (var e in events)
+        catch (Exception ex)
         {
-            var att = _db.GetAttendance(e.Id);
-            totalPossible += att.Count;
-            totalPresent += att.Count(a => a.Present);
+            await DisplayAlert("Export Error", ex.Message, "OK");
         }
-        double pct = totalPossible == 0 ? 0 : (double)totalPresent / totalPossible * 100;
-        AttendanceLabel.Text = $"Attendance: {pct:0}% ({totalPresent}/{totalPossible})";
+    }
 
-        var players = _db.GetPlayers(_seasonId);
-        PlayerCountLabel.Text = $"{players.Count} players";
-
-        StatsList.ItemsSource = players.OrderByDescending(p => p.Goals + p.Assists)
-            .Select(p => new { p.FullName, p.Goals, p.Assists }).ToList();
+    private async void OnExportCsvClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var csv = _db.ExportSeasonStatsCsv(_seasonId, _seasonName);
+            var fileName = $"SeasonStats_{DatabaseService.SanitizeFileName(_seasonName, "Season")}.csv";
+            var artifact = ExportRenderer.CreateTextArtifact($"Season Stats — {_seasonName}", "CSV", fileName, csv);
+            await Navigation.PushAsync(new ExportPreviewPage(artifact));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Export Error", ex.Message, "OK");
+        }
     }
 
     private async void OnBackupClicked(object sender, EventArgs e)
@@ -103,7 +135,8 @@ public partial class SeasonSummaryPage : ContentPage
                 return;
             }
 
-            await DisplayAlert("Restored", "Database restored. Restart the app to see changes.", "OK");
+            LoadSummary();
+            await DisplayAlert("Restored", "Database restored successfully.", "OK");
         }
         catch (Exception ex)
         {
@@ -119,10 +152,12 @@ public partial class SeasonSummaryPage : ContentPage
         var startDateStr = await DisplayPromptAsync("Start Date", "First date (YYYY-MM-DD):", initialValue: DateTime.Today.ToString("yyyy-MM-dd"));
         if (!DateTime.TryParse(startDateStr, out var start)) return;
 
-        var countStr = await DisplayPromptAsync("How many", "Number of sessions:", initialValue: "8");
+        var timeStr = await DisplayPromptAsync("Time", "Training time (e.g. 17:30):", initialValue: "17:30");
+        var locationStr = await DisplayPromptAsync("Ground / Location", "Ground name:", initialValue: "Training Ground");
+
+        var countStr = await DisplayPromptAsync("How many", "Number of weekly sessions:", initialValue: "8");
         if (!int.TryParse(countStr, out int count) || count < 1) return;
 
-        var dayOfWeek = start.DayOfWeek;
         for (int i = 0; i < count; i++)
         {
             var date = start.AddDays(7 * i);
@@ -130,10 +165,10 @@ public partial class SeasonSummaryPage : ContentPage
             {
                 SeasonId = _seasonId,
                 Type = "Training",
-                Title = title,
+                Title = title.Trim(),
                 Date = date.ToString("yyyy-MM-dd"),
-                Time = "18:00",
-                Location = "Training Ground"
+                Time = string.IsNullOrWhiteSpace(timeStr) ? "17:30" : timeStr.Trim(),
+                Location = string.IsNullOrWhiteSpace(locationStr) ? "Training Ground" : locationStr.Trim()
             });
         }
 

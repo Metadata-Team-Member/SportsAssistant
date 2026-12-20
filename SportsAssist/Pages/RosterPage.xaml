@@ -4,34 +4,121 @@
              x:Class="SportsAssist.Pages.RosterPage"
              Title="Team Roster">
 
-    <Grid RowDefinitions="Auto,*" Padding="10">
-        <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="5">
-            <Button Text="+ Add Player" Clicked="OnAddPlayerClicked" BackgroundColor="#2B9348" TextColor="White" />
-            <Button Text="Export &amp; Share" Clicked="OnExportClicked" BackgroundColor="#512BD4" TextColor="White" />
-        </HorizontalStackLayout>
+    <Grid RowDefinitions="Auto,*" Padding="12" RowSpacing="10">
+        <!-- Top Actions -->
+        <VerticalStackLayout Grid.Row="0" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="+ Add Player" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnAddPlayerClicked" />
+                <Button Grid.Column="1" Text="📄 Cards PDF" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" Clicked="OnExportCardsPdfClicked" />
+                <Button Grid.Column="2" Text="CSV" Style="{StaticResource SecondaryButton}" Clicked="OnExportCsvClicked" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="📥 Import / Templates" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="12" Clicked="OnImportClicked" />
+                <Button Grid.Column="1" Text="🏆 Leaderboard" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="12" Clicked="OnLeaderboardClicked" />
+            </Grid>
+        </VerticalStackLayout>
 
-        <CollectionView x:Name="PlayersList" Grid.Row="1">
+        <!-- Collectible Trading-Card List -->
+        <CollectionView Grid.Row="1" x:Name="PlayersList" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource DarkCard}" VerticalOptions="Center" Margin="10,30">
+                    <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Label Text="No players yet" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="Tap '+ Add Player' or 'Import / Templates' to load your squad." FontSize="13" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <SwipeView>
-                        <SwipeView.RightItems>
-                            <SwipeItems>
-                                <SwipeItem Text="Edit" BackgroundColor="Orange" Invoked="OnEditInvoked" />
-                                <SwipeItem Text="Delete" BackgroundColor="Red" Invoked="OnDeleteInvoked" />
-                            </SwipeItems>
-                        </SwipeView.RightItems>
-                        <Frame Margin="0,4" Padding="12">
-                            <VerticalStackLayout>
-                                <HorizontalStackLayout Spacing="10">
-                                    <Label Text="{Binding JerseyNumber}" FontAttributes="Bold" WidthRequest="40" />
-                                    <Label Text="{Binding FullName}" FontSize="16" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
-                                <Label Text="{Binding Position}" FontSize="13" TextColor="Gray" />
-                                <Label Text="{Binding ParentName}" FontSize="12" />
-                                <Label Text="{Binding ParentEmail}" FontSize="11" TextColor="#555" />
-                            </VerticalStackLayout>
-                        </Frame>
-                    </SwipeView>
+                    <!-- Outer Ornate Card Frame -->
+                    <Border BackgroundColor="#131C2E"
+                            Stroke="{Binding CardBorderHex}"
+                            StrokeThickness="2.5"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="10"
+                            Margin="0,0,0,14">
+                        <VerticalStackLayout Spacing="8">
+                            <!-- Card Header Bar (Position/Rating Left, Yu-Gi-Oh Stars + Tier Right) -->
+                            <Border BackgroundColor="{Binding CardHeaderHex}"
+                                    Stroke="{Binding CardBorderHex}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 10"
+                                    Padding="10,6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="0">
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Label Text="{Binding DisplayPosition}" FontSize="14" FontAttributes="Bold" TextColor="{Binding CardBorderHex}" />
+                                            <Label Text="{Binding DisplayJersey}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                            <Label Text="{Binding MedicalBadgeText}" IsVisible="{Binding HasMedicalNotes}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentCoral}" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                        <Label Text="{Binding OverallRating, StringFormat='OVR {0}'}" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center" Spacing="1">
+                                        <Label Text="{Binding StarDisplay}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding CardTierLabel}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="End" CharacterSpacing="1" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <!-- Portrait + 2-Column Stats Grid Side-by-Side -->
+                            <Grid ColumnDefinitions="112,*" ColumnSpacing="12">
+                                <!-- Framed Portrait -->
+                                <Border Grid.Column="0"
+                                        BackgroundColor="#0B1120"
+                                        Stroke="{Binding CardBorderHex}"
+                                        StrokeThickness="1.5"
+                                        StrokeShape="RoundRectangle 12"
+                                        HeightRequest="130"
+                                        WidthRequest="112"
+                                        Padding="2">
+                                    <Image Source="{Binding PortraitImageSource}" Aspect="AspectFill" />
+                                </Border>
+
+                                <!-- Name Banner + 2-Column Stats -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                    <Border BackgroundColor="#1E293B" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" StrokeShape="RoundRectangle 8" Padding="8,5">
+                                        <Label Text="{Binding UpperFullName}" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" LineBreakMode="TailTruncation" />
+                                    </Border>
+
+                                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Padding="2,0">
+                                        <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
+                                            <Label Text="GMS" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding GamesPlayed}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="6">
+                                            <Label Text="ATT" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding AttendanceText}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentSky}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Spacing="6">
+                                            <Label Text="GLS" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding Goals}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="6">
+                                            <Label Text="AST" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding Assists}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Row="2" Grid.Column="0" Spacing="6">
+                                            <Label Text="TCK" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding Tackles}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                        </HorizontalStackLayout>
+                                        <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Spacing="6">
+                                            <Label Text="MVP" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" WidthRequest="34" />
+                                            <Label Text="{Binding MvpStars}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Visible Action Buttons (No hidden swipe-only actions) -->
+                            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                                <Button Grid.Column="0" Text="✏️ Edit Card" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="12" Clicked="OnEditClicked" />
+                                <Button Grid.Column="1" Text="+ Quick Stat" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="38" FontSize="12" Clicked="OnQuickStatClicked" />
+                                <Button Grid.Column="2" Text="🗑️" Style="{StaticResource DangerButton}" WidthRequest="46" HeightRequest="38" Padding="0" Clicked="OnDeleteClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

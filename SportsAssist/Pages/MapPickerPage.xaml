@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.MapPickerPage"
+             Title="Pick Ground (OpenStreetMap)">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="10" RowSpacing="8">
+        <!-- Search bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Border Grid.Column="0" Style="{StaticResource InputBorder}">
+                <Entry x:Name="SearchEntry" Placeholder="Search park, oval, or address..." ReturnType="Search" Completed="OnSearchClicked" />
+            </Border>
+            <Button Grid.Column="1" Text="🔍 Search" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" Clicked="OnSearchClicked" />
+        </Grid>
+
+        <!-- Search Results (shown when results exist) -->
+        <Border Grid.Row="1" x:Name="ResultsCard" Style="{StaticResource DarkCard}" Padding="8" IsVisible="False">
+            <VerticalStackLayout x:Name="ResultsList" Spacing="6" />
+        </Border>
+
+        <!-- Leaflet OpenStreetMap WebView -->
+        <Border Grid.Row="2" BackgroundColor="#0B1120" Stroke="{StaticResource BorderStrong}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="2">
+            <WebView x:Name="MapWebView" Navigating="OnMapNavigating" />
+        </Border>
+
+        <!-- Selected Ground Confirmation -->
+        <Border Grid.Row="3" Style="{StaticResource DarkCard}" Padding="10">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Border Grid.Column="0" Style="{StaticResource InputBorder}">
+                        <Entry x:Name="GroundNameEntry" Placeholder="Ground / oval name" />
+                    </Border>
+                    <Label Grid.Column="1" x:Name="CoordsLabel" Text="Tap map to pin" FontSize="11" TextColor="{StaticResource AccentGold}" VerticalOptions="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Switch Grid.Column="0" x:Name="SaveFavSwitch" IsToggled="True" />
+                    <Label Grid.Column="1" Text="Save to Favourite Grounds" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                    <Button Grid.Column="2" Text="✓ Use Ground" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnConfirmClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

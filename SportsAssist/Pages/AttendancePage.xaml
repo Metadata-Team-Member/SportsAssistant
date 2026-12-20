@@ -2,24 +2,44 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SportsAssist.Pages.AttendancePage"
-             Title="Attendance">
+             Title="RSVP &amp; Attendance">
 
-    <Grid RowDefinitions="Auto,*" Padding="10">
-        <Button Grid.Row="0" Text="Export Attendance CSV" Clicked="OnExportClicked"
-                BackgroundColor="#2B9348" TextColor="White" Margin="0,0,0,10" />
+    <Grid RowDefinitions="Auto,*,Auto" Padding="12" RowSpacing="10">
+        <!-- Summary Header -->
+        <Border Grid.Row="0" Style="{StaticResource DarkCard}" Padding="12">
+            <VerticalStackLayout Spacing="4">
+                <Label x:Name="EventTitleLabel" FontSize="16" FontAttributes="Bold" />
+                <Label x:Name="CountsLabel" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+            </VerticalStackLayout>
+        </Border>
 
-        <CollectionView x:Name="AttendanceList" Grid.Row="1">
+        <!-- Player RSVP & Present List -->
+        <CollectionView Grid.Row="1" x:Name="AttendanceList" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Frame Margin="0,3" Padding="10">
-                        <HorizontalStackLayout Spacing="12">
-                            <Label Text="{Binding JerseyNumber}" WidthRequest="40" VerticalOptions="Center" />
-                            <Label Text="{Binding PlayerName}" VerticalOptions="Center" HorizontalOptions="FillAndExpand" />
-                            <Switch IsToggled="{Binding Present, Mode=TwoWay}" Toggled="OnToggled" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Frame>
+                    <Border Style="{StaticResource DarkCard}" Margin="0,0,0,8" Padding="12">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                    <Label Text="{Binding PlayerName}" FontSize="15" FontAttributes="Bold" />
+                                    <Label Text="{Binding RsvpBadge}" FontSize="11" FontAttributes="Bold" TextColor="{Binding RsvpBadgeColor}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="Present" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                                <Switch Grid.Column="2" IsToggled="{Binding Present}" Toggled="OnToggled" VerticalOptions="Center" />
+                            </Grid>
+
+                            <!-- Pre-Game RSVP Segmented Buttons -->
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="✓ IN" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" FontSize="12" Padding="0" CommandParameter="In" Clicked="OnRsvpClicked" />
+                                <Button Grid.Column="1" Text="? MAYBE" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" FontSize="12" Padding="0" CommandParameter="Maybe" Clicked="OnRsvpClicked" />
+                                <Button Grid.Column="2" Text="✕ OUT" Style="{StaticResource DangerButton}" HeightRequest="34" FontSize="12" Padding="0" CommandParameter="Out" Clicked="OnRsvpClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+
+        <Button Grid.Row="2" Text="📄 Preview &amp; Export Attendance CSV" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" Clicked="OnExportClicked" />
     </Grid>
 </ContentPage>

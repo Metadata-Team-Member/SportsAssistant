@@ -2,26 +2,156 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SportsAssist.Pages.PlayerEditPage"
-             Title="Player">
+             Title="Player Card">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="10">
-            <Entry x:Name="FirstNameEntry" Placeholder="First Name *" />
-            <Entry x:Name="LastNameEntry" Placeholder="Last Name" />
-            <Entry x:Name="JerseyEntry" Placeholder="Jersey Number" Keyboard="Numeric" />
-            <Entry x:Name="PositionEntry" Placeholder="Position" />
-            <Entry x:Name="DobEntry" Placeholder="Date of Birth (YYYY-MM-DD)" />
-            <Entry x:Name="ParentNameEntry" Placeholder="Parent / Guardian Name" />
-            <Entry x:Name="ParentEmailEntry" Placeholder="Parent Email" Keyboard="Email" />
-            <Entry x:Name="ParentPhoneEntry" Placeholder="Parent Phone" Keyboard="Telephone" />
-            <Entry x:Name="EmergencyEntry" Placeholder="Emergency Contact (name &amp; phone)" />
-            <Editor x:Name="MedicalEditor" Placeholder="Medical notes / allergies" HeightRequest="70" />
-            <Editor x:Name="UniformEditor" Placeholder="Uniform / kit notes (size, number, etc.)" HeightRequest="60" />
-            <HorizontalStackLayout Spacing="10">
-                <Entry x:Name="GoalsEntry" Placeholder="Goals" Keyboard="Numeric" WidthRequest="80" />
-                <Entry x:Name="AssistsEntry" Placeholder="Assists" Keyboard="Numeric" WidthRequest="80" />
-            </HorizontalStackLayout>
-            <Button Text="Save Player" Clicked="OnSaveClicked" BackgroundColor="#2B9348" TextColor="White" HeightRequest="50" />
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <!-- Portrait & Card Style Section -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="PLAYER CARD APPEARANCE" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="108,*" ColumnSpacing="14">
+                        <Border Grid.Column="0" BackgroundColor="#0B1120" Stroke="{StaticResource AccentGold}" StrokeThickness="2" StrokeShape="RoundRectangle 12" HeightRequest="128" WidthRequest="108" Padding="2">
+                            <Image x:Name="PortraitPreview" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                            <Button Text="📷 Upload Photo" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="40" FontSize="13" Clicked="OnUploadPhotoClicked" />
+                            <Button Text="Use Silhouette" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="12" Clicked="OnRemovePhotoClicked" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Silhouette" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Picker x:Name="SilhouettePicker" SelectedIndexChanged="OnAppearanceChanged">
+                                    <Picker.ItemsSource>
+                                        <x:Array Type="{x:Type x:String}">
+                                            <x:String>Neutral</x:String>
+                                            <x:String>Male</x:String>
+                                            <x:String>Female</x:String>
+                                        </x:Array>
+                                    </Picker.ItemsSource>
+                                </Picker>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Card Frame" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Picker x:Name="ThemePicker">
+                                    <Picker.ItemsSource>
+                                        <x:Array Type="{x:Type x:String}">
+                                            <x:String>Gold</x:String>
+                                            <x:String>Emerald</x:String>
+                                            <x:String>Royal</x:String>
+                                            <x:String>Silver</x:String>
+                                        </x:Array>
+                                    </Picker.ItemsSource>
+                                </Picker>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Identity -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="PLAYER DETAILS" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="First Name *" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="FirstNameEntry" Placeholder="First name" /></Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Last Name" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="LastNameEntry" Placeholder="Last name" /></Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Jersey #" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="JerseyEntry" Placeholder="e.g. 7" Keyboard="Numeric" /></Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Position" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBorder}"><Entry x:Name="PositionEntry" Placeholder="MID / FWD / DEF / GK" /></Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Date of Birth" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="DobEntry" Placeholder="YYYY-MM-DD" /></Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Season Stats Steppers -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="SEASON STATS" Style="{StaticResource SectionTitle}" />
+
+                    <Grid ColumnDefinitions="*,Auto,50,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Games Played" VerticalOptions="Center" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource SecondaryButton}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Games:-1" Clicked="OnStatStepClicked" />
+                        <Label Grid.Column="2" x:Name="GamesValLabel" Text="0" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                        <Button Grid.Column="3" Text="+" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Games:1" Clicked="OnStatStepClicked" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto,50,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Goals" VerticalOptions="Center" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource SecondaryButton}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Goals:-1" Clicked="OnStatStepClicked" />
+                        <Label Grid.Column="2" x:Name="GoalsValLabel" Text="0" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                        <Button Grid.Column="3" Text="+" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Goals:1" Clicked="OnStatStepClicked" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto,50,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Assists" VerticalOptions="Center" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource SecondaryButton}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Assists:-1" Clicked="OnStatStepClicked" />
+                        <Label Grid.Column="2" x:Name="AssistsValLabel" Text="0" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                        <Button Grid.Column="3" Text="+" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Assists:1" Clicked="OnStatStepClicked" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto,50,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="Tackles / Effort" VerticalOptions="Center" FontAttributes="Bold" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource SecondaryButton}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Tackles:-1" Clicked="OnStatStepClicked" />
+                        <Label Grid.Column="2" x:Name="TacklesValLabel" Text="0" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                        <Button Grid.Column="3" Text="+" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Tackles:1" Clicked="OnStatStepClicked" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto,50,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="★ MVP Stars" VerticalOptions="Center" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+                        <Button Grid.Column="1" Text="−" Style="{StaticResource SecondaryButton}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Mvp:-1" Clicked="OnStatStepClicked" />
+                        <Label Grid.Column="2" x:Name="MvpValLabel" Text="0" FontSize="17" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                        <Button Grid.Column="3" Text="+" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" WidthRequest="44" HeightRequest="38" Padding="0" CommandParameter="Mvp:1" Clicked="OnStatStepClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Parent, Emergency & Medical -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="PARENT &amp; MEDICAL (ICE)" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Parent Name" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="ParentNameEntry" Placeholder="Parent / guardian name" /></Border>
+
+                    <Label Text="Parent Phone" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="ParentPhoneEntry" Placeholder="Phone number" Keyboard="Telephone" /></Border>
+
+                    <Label Text="Parent Email" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="ParentEmailEntry" Placeholder="Email address" Keyboard="Email" /></Border>
+
+                    <Label Text="Emergency Contact (Name &amp; Phone)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Entry x:Name="EmergencyEntry" Placeholder="e.g. Sam 0400 123 456" /></Border>
+
+                    <Label Text="Medical Notes / Allergies / Asthma" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Editor x:Name="MedicalEditor" Placeholder="Allergies, inhaler, medications..." HeightRequest="80" /></Border>
+
+                    <Label Text="Uniform / Other Notes" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource InputBorder}"><Editor x:Name="UniformEditor" Placeholder="Shirt size, notes..." HeightRequest="64" /></Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="✓ Save Player Card" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="50" Clicked="OnSaveClicked" Margin="0,4,0,20" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.MatchDayPage"
+             Title="Match-Day Live">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="12" RowSpacing="10">
+        <!-- Timer & Quarter Card -->
+        <Border Grid.Row="0" Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentTeal}" Padding="12">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Label Grid.Column="0" x:Name="QuarterLabel" Text="Q1" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" x:Name="TimerLabel" Text="15:00" FontSize="36" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                    <Button Grid.Column="2" Text="✚ ICE" Style="{StaticResource DangerButton}" HeightRequest="36" Padding="10,0" FontSize="12" Clicked="OnMedicalClicked" />
+                </Grid>
+
+                <!-- Timer Controls -->
+                <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="6">
+                    <Button Grid.Column="0" x:Name="StartPauseBtn" Text="▶ Start" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="38" FontSize="13" Clicked="OnStartPauseClicked" />
+                    <Button Grid.Column="1" Text="Next Qtr ⏭" Style="{StaticResource SecondaryButton}" HeightRequest="38" FontSize="12" Clicked="OnNextQuarterClicked" />
+                    <Button Grid.Column="2" Text="↺" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="38" Padding="0" Clicked="OnResetTimerClicked" />
+                    <Button Grid.Column="3" x:Name="LengthBtn" Text="15m" Style="{StaticResource SecondaryButton}" WidthRequest="52" HeightRequest="38" Padding="0" FontSize="12" Clicked="OnCycleLengthClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Live Scoreboard -->
+        <Border Grid.Row="1" Style="{StaticResource DarkCard}" Padding="10">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+                    <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                        <Label Text="US" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" HorizontalTextAlignment="Center" />
+                        <Label x:Name="OurScoreLabel" Text="0" FontSize="32" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <HorizontalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Button Text="−1" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Us:-1" Clicked="OnScoreClicked" />
+                            <Button Text="+1" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Us:1" Clicked="OnScoreClicked" />
+                            <Button Text="+6" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Us:6" Clicked="OnScoreClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="1" Text="VS" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" VerticalOptions="Center" />
+
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                        <Label x:Name="OppNameLabel" Text="OPPONENT" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentSky}" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                        <Label x:Name="TheirScoreLabel" Text="0" FontSize="32" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <HorizontalStackLayout Spacing="4" HorizontalOptions="Center">
+                            <Button Text="−1" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Them:-1" Clicked="OnScoreClicked" />
+                            <Button Text="+1" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Them:1" Clicked="OnScoreClicked" />
+                            <Button Text="+6" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Them:6" Clicked="OnScoreClicked" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Button Text="📣 Share Post-Game Parent Update" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="12" Padding="8,0" Clicked="OnShareUpdateClicked" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Sideline Stat Tapper -->
+        <CollectionView Grid.Row="2" x:Name="PlayersList" SelectionMode="None">
+            <CollectionView.Header>
+                <Label Text="SIDELINE STAT TAPPER (SAVES INSTANTLY)" Style="{StaticResource SectionTitle}" Margin="2,0,0,6" />
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource DarkCard}" Padding="10" Margin="0,0,0,8">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{Binding FullName}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding StarDisplay}" FontSize="13" TextColor="{StaticResource AccentGold}" VerticalOptions="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                                <Button Grid.Column="0" Text="{Binding Goals, StringFormat='+1 GLS ({0})'}" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="Goals" Clicked="OnTapStatClicked" />
+                                <Button Grid.Column="1" Text="{Binding Assists, StringFormat='+1 AST ({0})'}" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="Assists" Clicked="OnTapStatClicked" />
+                                <Button Grid.Column="2" Text="{Binding Tackles, StringFormat='+1 TCK ({0})'}" Style="{StaticResource SecondaryButton}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="Tackles" Clicked="OnTapStatClicked" />
+                                <Button Grid.Column="3" Text="{Binding MvpStars, StringFormat='★ ({0})'}" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="MvpStars" Clicked="OnTapStatClicked" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

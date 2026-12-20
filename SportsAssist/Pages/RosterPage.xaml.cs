@@ -1,5 +1,6 @@
 using SportsAssist.Data;
 using SportsAssist.Models;
+using SportsAssist.Services;
 
 namespace SportsAssist.Pages;
 
@@ -15,7 +16,7 @@ public partial class RosterPage : ContentPage
         _db = db;
         _seasonId = seasonId;
         _seasonName = seasonName;
-        Title = $"Roster - {seasonName}";
+        Title = $"Roster — {seasonName}";
         LoadPlayers();
     }
 
@@ -24,56 +25,100 @@ public partial class RosterPage : ContentPage
         PlayersList.ItemsSource = _db.GetPlayers(_seasonId);
     }
 
-    private async void OnAddPlayerClicked(object sender, EventArgs e)
-    {
-        await Navigation.PushAsync(new PlayerEditPage(_db, new Player { SeasonId = _seasonId }));
-    }
-
-    private async void OnEditInvoked(object sender, EventArgs e)
-    {
-        if (sender is SwipeItem item && item.BindingContext is Player player)
-        {
-            await Navigation.PushAsync(new PlayerEditPage(_db, player));
-        }
-    }
-
-    private async void OnDeleteInvoked(object sender, EventArgs e)
-    {
-        if (sender is SwipeItem item && item.BindingContext is Player player)
-        {
-            bool confirm = await DisplayAlert("Delete", $"Remove {player.FullName}?", "Yes", "No");
-            if (confirm)
-            {
-                _db.DeletePlayer(player.Id);
-                LoadPlayers();
-            }
-        }
-    }
-
-    private async void OnExportClicked(object sender, EventArgs e)
-    {
-        try
-        {
-            var csv = _db.ExportRosterCsv(_seasonId);
-            var fileName = $"Roster_{DatabaseService.SanitizeFileName(_seasonName, "Season")}.csv";
-            var path = Path.Combine(FileSystem.CacheDirectory, fileName);
-            await File.WriteAllTextAsync(path, csv);
-
-            await Share.Default.RequestAsync(new ShareFileRequest
-            {
-                Title = "Share Roster",
-                File = new ShareFile(path)
-            });
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlert("Error", "Could not export: " + ex.Message, "OK");
-        }
-    }
-
     protected override void OnAppearing()
     {
         base.OnAppearing();
         LoadPlayers();
     }
+
+    private async void OnAddPlayerClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new PlayerEditPage(_db, new Player { SeasonId = _seasonId }));
+
+    private async void OnEditClicked(object sender, EventArgs e)
+    {
+        if (sender is Button btn && btn.BindingContext is Player p)
+            await Navigation.PushAsync(new PlayerEditPage(_db, p));
+    }
+
+    private async void OnQuickStatClicked(object sender, EventArgs e)
+    {
+        if (sender is not Button btn || btn.BindingContext is not Player p) return;
+
+        var action = await DisplayActionSheet(
+            $"Add Stat for {p.FullName}",
+            "Cancel", null,
+            "+1 Goal",
+            "+1 Assist",
+            "+1 Tackle / Effort",
+            "+1 Game Played",
+            "+1 ★ MVP Star");
+
+        var col = action switch
+        {
+            "+1 Goal" => "Goals",
+            "+1 Assist" => "Assists",
+            "+1 Tackle / Effort" => "Tackles",
+            "+1 Game Played" => "GamesPlayed",
+            "+1 ★ MVP Star" => "MvpStars",
+            _ => null
+        };
+
+        if (col != null)
+        {
+            _db.IncrementPlayerStat(p.Id, col, 1);
+            LoadPlayers();
+        }
+    }
+
+    private async void OnDeleteClicked(object sender, EventArgs e)
+    {
+        if (sender is Button btn && btn.BindingContext is Player p)
+        {
+            if (await DisplayAlert("Delete Player", $"Remove {p.FullName} from this season?", "Delete", "Cancel"))
+            {
+                _db.DeletePlayer(p.Id);
+                LoadPlayers();
+            }
+        }
+    }
+
+    private async void OnExportCardsPdfClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var players = _db.GetPlayers(_seasonId);
+            if (players.Count == 0)
+            {
+                await DisplayAlert("No Players", "Add at least one player before exporting Player Cards.", "OK");
+                return;
+            }
+            var artifact = ExportRenderer.RenderRosterCardsPdf(_seasonName, players);
+            await Navigation.PushAsync(new ExportPreviewPage(artifact));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Export Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnExportCsvClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var csv = _db.ExportRosterCsv(_seasonId);
+            var fileName = $"Roster_{DatabaseService.SanitizeFileName(_seasonName, "Season")}.csv";
+            var artifact = ExportRenderer.CreateTextArtifact($"Roster CSV — {_seasonName}", "CSV", fileName, csv);
+            await Navigation.PushAsync(new ExportPreviewPage(artifact));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Export Error", ex.Message, "OK");
+        }
+    }
+
+    private async void OnImportClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new ImportExportPage(_db, _seasonId, _seasonName));
+
+    private async void OnLeaderboardClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new LeaderboardPage(_db, _seasonId, _seasonName));
 }

@@ -5,30 +5,79 @@
              Title="Season Summary">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15" x:Name="ContentLayout">
-            <Label x:Name="SeasonTitle" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" />
-            <Label x:Name="RecordLabel" FontSize="18" HorizontalOptions="Center" />
-            <Label x:Name="AttendanceLabel" FontSize="16" HorizontalOptions="Center" />
-            <Label x:Name="PlayerCountLabel" FontSize="16" HorizontalOptions="Center" />
+        <VerticalStackLayout Padding="14" Spacing="12">
+            <!-- Season Banner -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="SeasonTitle" FontSize="22" FontAttributes="Bold" />
+                    <Label x:Name="RecordLabel" FontSize="15" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" />
+                    <Label x:Name="ScoringLabel" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label x:Name="AttendanceLabel" FontSize="13" TextColor="{StaticResource AccentSky}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Button Text="Backup Database" Clicked="OnBackupClicked" BackgroundColor="#3D5A80" TextColor="White" />
-            <Button Text="Restore Database" Clicked="OnRestoreClicked" BackgroundColor="#E07A5F" TextColor="White" />
-            <Button Text="Add Recurring Trainings" Clicked="OnRecurringClicked" BackgroundColor="#2B9348" TextColor="White" />
+            <!-- Season Leaders -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="SEASON LEADERS" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="🏆 Leaderboard" Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="12" Padding="10,0" Clicked="OnLeaderboardClicked" />
+                    </Grid>
+                    <Label x:Name="TopScorerLabel" FontSize="14" />
+                    <Label x:Name="BestAttLabel" FontSize="14" />
+                    <Label x:Name="MvpLeaderLabel" FontSize="14" TextColor="{StaticResource AccentGold}" />
+                </VerticalStackLayout>
+            </Border>
 
-            <Label Text="Top Stats (edit on player page)" FontAttributes="Bold" Margin="0,10,0,0" />
-            <CollectionView x:Name="StatsList">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Frame Padding="8" Margin="0,2">
-                            <HorizontalStackLayout>
-                                <Label Text="{Binding FullName}" HorizontalOptions="FillAndExpand" />
-                                <Label Text="{Binding Goals}" WidthRequest="40" />
-                                <Label Text="{Binding Assists}" WidthRequest="40" />
-                            </HorizontalStackLayout>
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+            <!-- Export Buttons (All Preview First!) -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="📄 Summary PDF" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" Clicked="OnExportPdfClicked" />
+                <Button Grid.Column="1" Text="📊 Stats CSV" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" Clicked="OnExportCsvClicked" />
+            </Grid>
+
+            <!-- Player Stats Table (BindableLayout inside ScrollView for smooth Android scrolling) -->
+            <Border Style="{StaticResource DarkCard}" Padding="10">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="PLAYER STATS BREAKDOWN" Style="{StaticResource SectionTitle}" />
+                    <Grid ColumnDefinitions="*,36,44,36,36,36,38" Padding="4,4">
+                        <Label Grid.Column="0" Text="PLAYER" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" />
+                        <Label Grid.Column="1" Text="GMS" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        <Label Grid.Column="2" Text="ATT" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        <Label Grid.Column="3" Text="GLS" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        <Label Grid.Column="4" Text="AST" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        <Label Grid.Column="5" Text="TCK" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="Center" />
+                        <Label Grid.Column="6" Text="MVP" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" HorizontalTextAlignment="Center" />
+                    </Grid>
+                    <VerticalStackLayout x:Name="StatsContainer" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,36,44,36,36,36,38" Padding="4,6" BackgroundColor="#162032">
+                                    <Label Grid.Column="0" Text="{Binding FullName}" FontSize="13" FontAttributes="Bold" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding GamesPlayed}" FontSize="13" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding AttendanceText}" FontSize="12" TextColor="{StaticResource AccentSky}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="3" Text="{Binding Goals}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="4" Text="{Binding Assists}" FontSize="13" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="5" Text="{Binding Tackles}" FontSize="13" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="6" Text="{Binding StarsText}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Tools & Backup -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="TOOLS &amp; BACKUP" Style="{StaticResource SectionTitle}" />
+                    <Button Text="📥 Starter Templates &amp; Excel/CSV Import" Style="{StaticResource SecondaryButton}" Clicked="OnImportExportClicked" />
+                    <Button Text="🔁 Add Recurring Weekly Trainings" Style="{StaticResource SecondaryButton}" Clicked="OnRecurringClicked" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Grid.Column="0" Text="💾 Backup DB" Style="{StaticResource SecondaryButton}" Clicked="OnBackupClicked" />
+                        <Button Grid.Column="1" Text="♻️ Restore DB" Style="{StaticResource SecondaryButton}" Clicked="OnRestoreClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.LeaderboardPage"
+             Title="Player Leaderboard">
+
+    <Grid RowDefinitions="Auto,*" Padding="12" RowSpacing="10">
+        <!-- Category Filter Chips -->
+        <ScrollView Grid.Row="0" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout x:Name="CategoryBar" Spacing="8" />
+        </ScrollView>
+
+        <CollectionView Grid.Row="1" x:Name="RankList" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Border Style="{StaticResource DarkCard}" VerticalOptions="Center" Margin="10,30">
+                    <Label Text="Add players and log stats to populate the leaderboard." FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                </Border>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource DarkCard}" Stroke="{Binding RankColor}" StrokeThickness="1.5" Margin="0,0,0,10" Padding="12">
+                        <Grid ColumnDefinitions="64,48,*,Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0" Text="{Binding RankBadge}" FontSize="16" FontAttributes="Bold" TextColor="{Binding RankColor}" VerticalOptions="Center" HorizontalTextAlignment="Center" />
+
+                            <Border Grid.Column="1" BackgroundColor="#0B1120" Stroke="{Binding Player.CardBorderHex}" StrokeThickness="1.5" StrokeShape="RoundRectangle 24" HeightRequest="46" WidthRequest="46" Padding="1" VerticalOptions="Center">
+                                <Image Source="{Binding Player.PortraitImageSource}" Aspect="AspectFill" />
+                            </Border>
+
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding Player.FullName}" FontSize="16" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Player.DisplayPosition, StringFormat='{0}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="3" HorizontalOptions="End" VerticalOptions="Center">
+                                <Label Text="{Binding MetricValue}" FontSize="20" FontAttributes="Bold" TextColor="{Binding RankColor}" HorizontalTextAlignment="End" />
+                                <Label Text="{Binding MetricLabel}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource TextMuted}" HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

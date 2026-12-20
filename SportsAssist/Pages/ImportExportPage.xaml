@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.ImportExportPage"
+             Title="Templates &amp; Import">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="14">
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="ACTIVE SEASON" Style="{StaticResource SectionTitle}" />
+                    <Label x:Name="SeasonNameLabel" FontSize="18" FontAttributes="Bold" />
+                    <Label Text="Export a ready-to-fill Excel or CSV template, populate it with your existing team list, and import everything in one tap." FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Export Starter Templates -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="1. EXPORT STARTER TEMPLATES" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Includes Players, Events, Grounds, and Duties sheets (works in Windows Excel &amp; Excel for Mac)." FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Button Text="📊 Export Excel Starter Workbook (.xlsx)" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnExportXlsxTemplateClicked" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0" Text="📄 Players CSV Template" Style="{StaticResource SecondaryButton}" Clicked="OnExportPlayersCsvTemplateClicked" />
+                        <Button Grid.Column="1" Text="📅 Events CSV Template" Style="{StaticResource SecondaryButton}" Clicked="OnExportEventsCsvTemplateClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Bulk Import -->
+            <Border Style="{StaticResource DarkCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="2. BULK IMPORT FROM EXCEL OR CSV" Style="{StaticResource SectionTitle}" />
+                    <Label Text="Pick a filled .xlsx workbook or .csv file. You will see a full preview before anything is saved." FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Button Text="📥 Pick .xlsx or .csv File to Import" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" Clicked="OnPickImportFileClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Import Preview Panel -->
+            <Border x:Name="PreviewCard" Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}" IsVisible="False">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="IMPORT PREVIEW (NOT SAVED YET)" Style="{StaticResource SectionTitle}" />
+                    <Label x:Name="PreviewFileLabel" FontSize="14" FontAttributes="Bold" />
+                    <Label x:Name="PreviewSummaryLabel" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="PreviewDetailsLabel" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+
+                    <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                        <Switch x:Name="UpdateDuplicatesSwitch" IsToggled="False" />
+                        <Label Text="Update existing players with matching names (off = skip duplicates)" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0" Text="Cancel" Style="{StaticResource SecondaryButton}" Clicked="OnCancelImportClicked" />
+                        <Button Grid.Column="1" Text="✓ Confirm Import" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Clicked="OnConfirmImportClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

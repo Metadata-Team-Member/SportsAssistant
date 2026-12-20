@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.FormationPage"
+             Title="Oval Formations">
+
+    <!-- Grid layout with NO ScrollView wrapping the Oval so drag-and-drop is 100% smooth -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Padding="10" RowSpacing="8">
+
+        <!-- Row 0: Template Selector + Actions -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+            <Border Grid.Column="0" Style="{StaticResource InputBorder}" Padding="8,0">
+                <Picker x:Name="TemplatePicker" Title="Select Template" SelectedIndexChanged="OnTemplateSelected" />
+            </Border>
+            <Button Grid.Column="1" Text="💾 Save" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" Padding="10,0" HeightRequest="42" FontSize="12" Clicked="OnSaveTemplateClicked" />
+            <Button Grid.Column="2" Text="📤 PNG" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" Padding="10,0" HeightRequest="42" FontSize="12" Clicked="OnShareFormationClicked" />
+            <Button Grid.Column="3" Text="⋮" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="42" Padding="0" Clicked="OnMoreTemplateActionsClicked" />
+        </Grid>
+
+        <!-- Row 1: Fair Game-Time Quarter Bar -->
+        <Border Grid.Row="1" BackgroundColor="{StaticResource BgCard}" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="8,6">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="5">
+                <Button Grid.Column="0" x:Name="Q1Btn" Text="Q1" WidthRequest="42" HeightRequest="34" Padding="0" FontSize="12" CommandParameter="1" Clicked="OnQuarterSelected" />
+                <Button Grid.Column="1" x:Name="Q2Btn" Text="Q2" WidthRequest="42" HeightRequest="34" Padding="0" FontSize="12" CommandParameter="2" Clicked="OnQuarterSelected" />
+                <Button Grid.Column="2" x:Name="Q3Btn" Text="Q3" WidthRequest="42" HeightRequest="34" Padding="0" FontSize="12" CommandParameter="3" Clicked="OnQuarterSelected" />
+                <Button Grid.Column="3" x:Name="Q4Btn" Text="Q4" WidthRequest="42" HeightRequest="34" Padding="0" FontSize="12" CommandParameter="4" Clicked="OnQuarterSelected" />
+                <Button Grid.Column="4" x:Name="LogQuarterBtn" Text="✓ Log Q1 Played" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" Padding="8,0" FontSize="11" Clicked="OnLogQuarterClicked" />
+                <Button Grid.Column="5" Text="↺" Style="{StaticResource SecondaryButton}" WidthRequest="36" HeightRequest="34" Padding="0" Clicked="OnResetRotationsClicked" />
+            </Grid>
+        </Border>
+
+        <!-- Row 2: Interactive Green Oval Canvas (60fps native drag-and-drop) -->
+        <Border Grid.Row="2" BackgroundColor="#0B1120" Stroke="{StaticResource BorderStrong}" StrokeThickness="1.5" StrokeShape="RoundRectangle 14" Padding="2">
+            <GraphicsView x:Name="OvalCanvas"
+                          StartInteraction="OnOvalStartInteraction"
+                          DragInteraction="OnOvalDragInteraction"
+                          EndInteraction="OnOvalEndInteraction" />
+        </Border>
+
+        <!-- Row 3: Selected Player Action Strip -->
+        <Border Grid.Row="3" x:Name="SelectedBar" BackgroundColor="{StaticResource BgCard}" Stroke="{StaticResource AccentSky}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10,6" IsVisible="False">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Label Grid.Column="0" x:Name="SelectedPlayerLabel" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="↓ Send to Bench" Style="{StaticResource SecondaryButton}" HeightRequest="34" Padding="10,0" FontSize="12" Clicked="OnSendSelectedToBenchClicked" />
+                <Button Grid.Column="2" Text="Done" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" Padding="10,0" FontSize="12" Clicked="OnDeselectClicked" />
+            </Grid>
+        </Border>
+
+        <!-- Row 4: Bench / Squad Tray -->
+        <Border Grid.Row="4" BackgroundColor="{StaticResource BgCard}" Stroke="{StaticResource BorderSubtle}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="10,8">
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" x:Name="BenchHeaderLabel" Text="BENCH — Tap a player to place on oval" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}" />
+                    <Label Grid.Column="1" Text="Drag dots to position" FontSize="11" TextColor="{StaticResource AccentGold}" />
+                </Grid>
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout x:Name="BenchTray" Spacing="8" />
+                </ScrollView>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
