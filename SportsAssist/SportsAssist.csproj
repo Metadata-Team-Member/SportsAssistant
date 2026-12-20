@@ -31,7 +31,7 @@
 		<ApplicationTitle>SportsAssist</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.sportsassist</ApplicationId>
+		<ApplicationId>com.sportsassist.app</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -63,16 +63,6 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <None Remove="SportsAssistDataBase.db" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Content Include="SportsAssistDataBase.db">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	  </Content>
 	</ItemGroup>
 
 	<ItemGroup>

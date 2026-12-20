@@ -1,18 +1,25 @@
 # SportsAssist
 
-Offline Android app for coaches and parents of kids’ sports teams.
+Free, offline Android app for coaches and parents of kids’ sports teams.
 
-Track multiple sports and seasons, manage detailed player rosters, record games/training with scores and attendance, and easily export/share CSVs with other parents. **All data stays on the device.**
+Track multiple sports and seasons, manage player rosters (with parent contacts and medical notes), record games/training with scores and attendance, and export/share CSVs. **All data stays on the device — nothing is sent to any server.**
 
-## Current Features
+## Privacy
+- 100% local storage (SQLite on the phone)
+- No accounts, no tracking, no analytics, no internet required
+- You control all data; backup/restore is manual via file share
+- Open source under MIT (or choose your license)
+
+## Features
 - Multiple sports & seasons
-- Full player roster (jersey, position, parent contacts, emergency contact, medical notes, uniform notes)
-- Add / edit / delete players (swipe actions)
-- Games & Training events with date, time, location, opponent, scores, and notes
-- Attendance tracking (toggle present/absent per player per event)
-- Export roster and attendance to CSV and share via email / messaging apps
-- Copy an entire roster to a new season
-- Clean, coach-friendly interface
+- Full player roster (jersey, position, parent contacts, emergency contact, medical notes, uniform notes, goals/assists)
+- Games & Training events with scores and notes
+- Attendance tracking + CSV export
+- Season summary (record + attendance %)
+- Copy roster between seasons
+- Recurring training sessions
+- Database backup & restore
+- Share CSVs via email or messaging apps
 
 ## Building the Android APK
 
@@ -22,15 +29,4 @@ Requires the .NET 10 MAUI Android workload:
 dotnet publish SportsAssist/SportsAssist.csproj -f net10.0-android -c Release
 ```
 
-The APK will be in the publish output folder. Host it on your website for parents to download and sideload.
-
-## Ideas for later (based on typical coach needs)
-- Player photos
-- Season summary dashboard (wins, attendance %)
-- Simple individual player stats (goals, etc.)
-- PDF reports
-- Backup/restore of the local database
-- Recurring training schedule
-- Push notifications / reminders (if you add a backend later)
-
-Feedback from real coaches is very welcome!
+Host the resulting APK for free distribution.
