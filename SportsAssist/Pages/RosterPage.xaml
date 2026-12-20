@@ -7,7 +7,7 @@
     <Grid RowDefinitions="Auto,*" Padding="10">
         <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="5">
             <Button Text="+ Add Player" Clicked="OnAddPlayerClicked" BackgroundColor="#2B9348" TextColor="White" />
-            <Button Text="Export & Share" Clicked="OnExportClicked" BackgroundColor="#512BD4" TextColor="White" />
+            <Button Text="Export &amp; Share" Clicked="OnExportClicked" BackgroundColor="#512BD4" TextColor="White" />
         </HorizontalStackLayout>
 
         <CollectionView x:Name="PlayersList" Grid.Row="1">

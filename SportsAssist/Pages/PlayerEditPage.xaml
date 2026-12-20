@@ -14,7 +14,7 @@
             <Entry x:Name="ParentNameEntry" Placeholder="Parent / Guardian Name" />
             <Entry x:Name="ParentEmailEntry" Placeholder="Parent Email" Keyboard="Email" />
             <Entry x:Name="ParentPhoneEntry" Placeholder="Parent Phone" Keyboard="Telephone" />
-            <Entry x:Name="EmergencyEntry" Placeholder="Emergency Contact (name & phone)" />
+            <Entry x:Name="EmergencyEntry" Placeholder="Emergency Contact (name &amp; phone)" />
             <Editor x:Name="MedicalEditor" Placeholder="Medical notes / allergies" HeightRequest="70" />
             <Editor x:Name="UniformEditor" Placeholder="Uniform / kit notes (size, number, etc.)" HeightRequest="60" />
             <HorizontalStackLayout Spacing="10">

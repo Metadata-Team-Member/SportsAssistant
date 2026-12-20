@@ -253,10 +253,13 @@ public class DatabaseService
     {
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
+        using var tx = connection.BeginTransaction();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "DELETE FROM Players WHERE Id = $id";
+        cmd.Transaction = tx;
+        cmd.CommandText = "PRAGMA foreign_keys = ON; DELETE FROM Attendance WHERE PlayerId = $id; DELETE FROM Players WHERE Id = $id;";
         cmd.Parameters.AddWithValue("$id", id);
         cmd.ExecuteNonQuery();
+        tx.Commit();
     }
 
     public void CopyRosterToSeason(int fromSeasonId, int toSeasonId)
@@ -333,10 +336,13 @@ public class DatabaseService
     {
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
+        using var tx = connection.BeginTransaction();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "DELETE FROM Attendance WHERE EventId = $id; DELETE FROM Events WHERE Id = $id;";
+        cmd.Transaction = tx;
+        cmd.CommandText = "PRAGMA foreign_keys = ON; DELETE FROM Attendance WHERE EventId = $id; DELETE FROM Events WHERE Id = $id;";
         cmd.Parameters.AddWithValue("$id", id);
         cmd.ExecuteNonQuery();
+        tx.Commit();
     }
 
     // --- Attendance ---
@@ -422,4 +428,89 @@ public class DatabaseService
     }
 
     private static string Escape(string? s) => (s ?? "").Replace("\"", "\"\"");
+
+    // --- Backup, Restore & Export Helpers ---
+    public string GetDatabasePath() => _dbPath;
+
+    public void FlushConnections() => SqliteConnection.ClearAllPools();
+
+    private static readonly byte[] SqliteHeader = "SQLite format 3\0"u8.ToArray();
+
+    public async Task<(bool Success, string? ErrorMessage)> RestoreDatabaseAsync(Stream sourceStream)
+    {
+        var stagingPath = Path.Combine(
+            Path.GetDirectoryName(_dbPath) ?? FileSystem.AppDataDirectory,
+            $"SportsAssist.restore.{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            await using (var tempFile = File.Create(stagingPath))
+            {
+                await sourceStream.CopyToAsync(tempFile);
+            }
+
+            var fileInfo = new FileInfo(stagingPath);
+            if (!fileInfo.Exists || fileInfo.Length < 100)
+            {
+                return (false, "The selected file is too small to be a valid SQLite database backup.");
+            }
+
+            var header = new byte[16];
+            await using (var checkStream = File.OpenRead(stagingPath))
+            {
+                int read = await checkStream.ReadAsync(header.AsMemory(0, 16));
+                if (read < 16 || !header.AsSpan().SequenceEqual(SqliteHeader))
+                {
+                    return (false, "The selected file is not a valid SQLite database backup.");
+                }
+            }
+
+            SqliteConnection.ClearAllPools();
+
+            foreach (var suffix in new[] { "-wal", "-shm" })
+            {
+                var sidecar = _dbPath + suffix;
+                if (File.Exists(sidecar))
+                {
+                    File.Delete(sidecar);
+                }
+            }
+
+            File.Move(stagingPath, _dbPath, overwrite: true);
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(stagingPath))
+                {
+                    File.Delete(stagingPath);
+                }
+            }
+            catch
+            {
+                // Ignore cleanup failure
+            }
+        }
+    }
+
+    public static string SanitizeFileName(string? input, string fallback = "Export")
+    {
+        if (string.IsNullOrWhiteSpace(input)) return fallback;
+
+        var invalidChars = Path.GetInvalidFileNameChars()
+            .Concat(new[] { '/', '\\', ':', '*', '?', '"', '<', '>', '|' })
+            .ToHashSet();
+
+        var chars = input.Trim().Select(c =>
+            char.IsWhiteSpace(c) || invalidChars.Contains(c) ? '_' : c).ToArray();
+
+        var cleaned = new string(chars).Trim('_', '.');
+        return string.IsNullOrWhiteSpace(cleaned) ? fallback : cleaned;
+    }
 }

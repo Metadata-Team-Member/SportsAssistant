@@ -1,4 +1,5 @@
 using SportsAssist.Data;
+using SportsAssist.Models;
 
 namespace SportsAssist.Pages;
 
@@ -13,12 +14,41 @@ public partial class HomePage : ContentPage
         LoadStatus();
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        LoadStatus();
+    }
+
     private void LoadStatus()
     {
         var seasons = _db.GetSeasons();
         StatusLabel.Text = seasons.Count == 0
             ? "Create a season to get started."
             : $"{seasons.Count} season(s). Latest: {seasons.First().Name}";
+    }
+
+    private async Task<Season?> PickSeasonAsync(string title, List<Season> seasons)
+    {
+        var labelMap = new Dictionary<string, Season>(seasons.Count);
+        foreach (var s in seasons)
+        {
+            var baseLabel = $"{s.Name} ({s.SportName})";
+            var label = baseLabel;
+            if (labelMap.ContainsKey(label))
+            {
+                label = $"{baseLabel} [{s.Year}]";
+            }
+            if (labelMap.ContainsKey(label))
+            {
+                label = $"{baseLabel} #{s.Id}";
+            }
+            labelMap[label] = s;
+        }
+
+        var choice = await DisplayActionSheet(title, "Cancel", null, labelMap.Keys.ToArray());
+        if (string.IsNullOrEmpty(choice) || choice == "Cancel") return null;
+        return labelMap.TryGetValue(choice, out var selected) ? selected : null;
     }
 
     private async void OnSeasonsClicked(object sender, EventArgs e)
@@ -28,10 +58,8 @@ public partial class HomePage : ContentPage
     {
         var seasons = _db.GetSeasons();
         if (seasons.Count == 0) { await DisplayAlert("No Seasons", "Create a season first.", "OK"); return; }
-        var options = seasons.Select(s => $"{s.Name} ({s.SportName})").ToArray();
-        var choice = await DisplayActionSheet("Select Season", "Cancel", null, options);
-        if (choice == "Cancel" || choice == null) return;
-        var selected = seasons.First(s => choice.StartsWith(s.Name));
+        var selected = await PickSeasonAsync("Select Season", seasons);
+        if (selected == null) return;
         await Navigation.PushAsync(new RosterPage(_db, selected.Id, selected.Name));
     }
 
@@ -39,10 +67,8 @@ public partial class HomePage : ContentPage
     {
         var seasons = _db.GetSeasons();
         if (seasons.Count == 0) { await DisplayAlert("No Seasons", "Create a season first.", "OK"); return; }
-        var options = seasons.Select(s => $"{s.Name} ({s.SportName})").ToArray();
-        var choice = await DisplayActionSheet("Select Season", "Cancel", null, options);
-        if (choice == "Cancel" || choice == null) return;
-        var selected = seasons.First(s => choice.StartsWith(s.Name));
+        var selected = await PickSeasonAsync("Select Season", seasons);
+        if (selected == null) return;
         await Navigation.PushAsync(new EventsPage(_db, selected.Id, selected.Name));
     }
 
@@ -50,10 +76,8 @@ public partial class HomePage : ContentPage
     {
         var seasons = _db.GetSeasons();
         if (seasons.Count == 0) { await DisplayAlert("No Seasons", "Create a season first.", "OK"); return; }
-        var options = seasons.Select(s => $"{s.Name} ({s.SportName})").ToArray();
-        var choice = await DisplayActionSheet("Select Season", "Cancel", null, options);
-        if (choice == "Cancel" || choice == null) return;
-        var selected = seasons.First(s => choice.StartsWith(s.Name));
+        var selected = await PickSeasonAsync("Select Season", seasons);
+        if (selected == null) return;
         await Navigation.PushAsync(new SeasonSummaryPage(_db, selected.Id, selected.Name));
     }
 
@@ -66,16 +90,16 @@ public partial class HomePage : ContentPage
             return;
         }
 
-        var options = seasons.Select(s => s.Name).ToArray();
-        var fromName = await DisplayActionSheet("Copy FROM season", "Cancel", null, options);
-        if (fromName == "Cancel" || fromName == null) return;
-        var toName = await DisplayActionSheet("Copy TO season", "Cancel", null, options);
-        if (toName == "Cancel" || toName == null || toName == fromName) return;
+        var from = await PickSeasonAsync("Copy FROM season", seasons);
+        if (from == null) return;
+        var to = await PickSeasonAsync("Copy TO season", seasons);
+        if (to == null || to.Id == from.Id) return;
 
-        var from = seasons.First(s => s.Name == fromName);
-        var to = seasons.First(s => s.Name == toName);
-
-        bool confirm = await DisplayAlert("Copy Roster", $"Copy all players from '{from.Name}' to '{to.Name}'?", "Yes", "No");
+        bool confirm = await DisplayAlert(
+            "Copy Roster",
+            $"Copy all players from '{from.Name} ({from.SportName})' to '{to.Name} ({to.SportName})'?",
+            "Yes",
+            "No");
         if (confirm)
         {
             _db.CopyRosterToSeason(from.Id, to.Id);

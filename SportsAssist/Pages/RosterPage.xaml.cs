@@ -55,7 +55,7 @@ public partial class RosterPage : ContentPage
         try
         {
             var csv = _db.ExportRosterCsv(_seasonId);
-            var fileName = $"Roster_{_seasonName.Replace(" ", "_")}.csv";
+            var fileName = $"Roster_{DatabaseService.SanitizeFileName(_seasonName, "Season")}.csv";
             var path = Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllTextAsync(path, csv);
 

@@ -38,7 +38,7 @@ public partial class AttendancePage : ContentPage
         try
         {
             var csv = _db.ExportAttendanceCsv(_event.Id);
-            var fileName = $"Attendance_{_event.Title.Replace(" ", "_")}.csv";
+            var fileName = $"Attendance_{DatabaseService.SanitizeFileName(_event.Title, "Event")}.csv";
             var path = Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllTextAsync(path, csv);
 

@@ -399,3 +399,8 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Android signing keystores (never commit)
+*.keystore
+*.jks
+*.p12

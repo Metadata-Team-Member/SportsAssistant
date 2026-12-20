@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SportsAssist.Pages.EventsPage"
-             Title="Games & Training">
+             Title="Games &amp; Training">
 
     <Grid RowDefinitions="Auto,*" Padding="10">
         <Button Grid.Row="0" Text="+ Add Game or Training" Clicked="OnAddEventClicked"

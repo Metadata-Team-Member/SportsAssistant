@@ -9,9 +9,9 @@
             <Label Text="Kids Sports Coach Assistant" Style="{StaticResource Headline}" HorizontalOptions="Center" />
             <Label Text="Seasons • Rosters • Games • Attendance" HorizontalOptions="Center" FontSize="15" />
 
-            <Button Text="Seasons & Sports" Clicked="OnSeasonsClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="48" />
+            <Button Text="Seasons &amp; Sports" Clicked="OnSeasonsClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="48" />
             <Button Text="Team Roster" Clicked="OnRosterClicked" BackgroundColor="#2B9348" TextColor="White" HeightRequest="48" />
-            <Button Text="Games & Training" Clicked="OnEventsClicked" BackgroundColor="#E07A5F" TextColor="White" HeightRequest="48" />
+            <Button Text="Games &amp; Training" Clicked="OnEventsClicked" BackgroundColor="#E07A5F" TextColor="White" HeightRequest="48" />
             <Button Text="Season Summary" Clicked="OnSummaryClicked" BackgroundColor="#7209B7" TextColor="White" HeightRequest="48" />
             <Button Text="Copy Roster to New Season" Clicked="OnCopyRosterClicked" BackgroundColor="#3D5A80" TextColor="White" HeightRequest="48" />
 

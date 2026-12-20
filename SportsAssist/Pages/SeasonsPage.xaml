@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SportsAssist.Pages.SeasonsPage"
-             Title="Seasons & Sports">
+             Title="Seasons &amp; Sports">
 
     <Grid RowDefinitions="Auto,*" Padding="15">
         <VerticalStackLayout Grid.Row="0" Spacing="10">

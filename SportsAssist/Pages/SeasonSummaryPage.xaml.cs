@@ -51,7 +51,8 @@ public partial class SeasonSummaryPage : ContentPage
     {
         try
         {
-            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "SportsAssist.db");
+            _db.FlushConnections();
+            var dbPath = _db.GetDatabasePath();
             if (!File.Exists(dbPath))
             {
                 await DisplayAlert("No Data", "No database to backup yet.", "OK");
@@ -94,10 +95,13 @@ public partial class SeasonSummaryPage : ContentPage
             bool confirm = await DisplayAlert("Restore", "This will replace all current data. Continue?", "Yes", "No");
             if (!confirm) return;
 
-            var dest = Path.Combine(FileSystem.AppDataDirectory, "SportsAssist.db");
-            using var stream = await result.OpenReadAsync();
-            using var fileStream = File.Create(dest);
-            await stream.CopyToAsync(fileStream);
+            await using var stream = await result.OpenReadAsync();
+            var (success, error) = await _db.RestoreDatabaseAsync(stream);
+            if (!success)
+            {
+                await DisplayAlert("Invalid Backup", error ?? "The selected file is not a valid SQLite database backup.", "OK");
+                return;
+            }
 
             await DisplayAlert("Restored", "Database restored. Restart the app to see changes.", "OK");
         }
