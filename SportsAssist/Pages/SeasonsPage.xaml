@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.SeasonsPage"
+             Title="Seasons & Sports">
+
+    <Grid RowDefinitions="Auto,*" Padding="15">
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <Button Text="Add New Sport" Clicked="OnAddSportClicked" />
+            <Button Text="Add New Season" Clicked="OnAddSeasonClicked" BackgroundColor="#512BD4" TextColor="White" />
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="SeasonsList" Grid.Row="1" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Margin="0,5" Padding="10" BorderColor="#ddd">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="18" />
+                            <Label Text="{Binding SportName}" FontSize="14" TextColor="Gray" />
+                            <Label Text="{Binding Year}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,48 @@
+namespace SportsAssist.Models;
+
+public class Sport
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}
+
+public class Season
+{
+    public int Id { get; set; }
+    public int SportId { get; set; }
+    public string Name { get; set; } = string.Empty; // e.g. "2026 Winter U10"
+    public int Year { get; set; }
+    public string? StartDate { get; set; }
+    public string? EndDate { get; set; }
+    public string SportName { get; set; } = string.Empty; // for display
+}
+
+public class Player
+{
+    public int Id { get; set; }
+    public int SeasonId { get; set; }
+    public string FirstName { get; set; } = string.Empty;
+    public string? LastName { get; set; }
+    public string? JerseyNumber { get; set; }
+    public string? Position { get; set; }
+    public string? DateOfBirth { get; set; }
+    public string? ParentName { get; set; }
+    public string? ParentEmail { get; set; }
+    public string? ParentPhone { get; set; }
+    public string? MedicalNotes { get; set; }
+
+    public string FullName => $"{FirstName} {LastName}".Trim();
+}
+
+public class GameEvent
+{
+    public int Id { get; set; }
+    public int SeasonId { get; set; }
+    public string Type { get; set; } = "Game"; // Game or Training
+    public string Title { get; set; } = string.Empty;
+    public string Date { get; set; } = string.Empty;
+    public string? Opponent { get; set; }
+    public int? OurScore { get; set; }
+    public int? TheirScore { get; set; }
+    public string? Notes { get; set; }
+}

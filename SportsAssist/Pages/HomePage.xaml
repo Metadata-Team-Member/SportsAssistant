@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.HomePage"
+             Title="SportsAssist">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            <Label Text="Kids Sports Coach Assistant" 
+                   Style="{StaticResource Headline}" 
+                   HorizontalOptions="Center" />
+            <Label Text="Track seasons, rosters, and share with parents" 
+                   HorizontalOptions="Center" 
+                   FontSize="16" />
+
+            <Button Text="Manage Seasons & Sports" 
+                    Clicked="OnSeasonsClicked" 
+                    BackgroundColor="#512BD4" 
+                    TextColor="White" 
+                    HeightRequest="50" />
+
+            <Button Text="Current Roster" 
+                    Clicked="OnRosterClicked" 
+                    BackgroundColor="#2B9348" 
+                    TextColor="White" 
+                    HeightRequest="50" />
+
+            <Label x:Name="StatusLabel" 
+                   Text="Select a season to get started" 
+                   HorizontalOptions="Center" 
+                   Margin="0,20" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.RosterPage"
+             Title="Team Roster">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+        <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="5">
+            <Button Text="+ Add Player" Clicked="OnAddPlayerClicked" BackgroundColor="#2B9348" TextColor="White" />
+            <Button Text="Export & Share" Clicked="OnExportClicked" BackgroundColor="#512BD4" TextColor="White" />
+        </HorizontalStackLayout>
+
+        <CollectionView x:Name="PlayersList" Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Edit" BackgroundColor="Orange" Invoked="OnEditInvoked" />
+                                <SwipeItem Text="Delete" BackgroundColor="Red" Invoked="OnDeleteInvoked" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Frame Margin="0,4" Padding="12">
+                            <VerticalStackLayout>
+                                <HorizontalStackLayout Spacing="10">
+                                    <Label Text="{Binding JerseyNumber}" FontAttributes="Bold" WidthRequest="40" />
+                                    <Label Text="{Binding FullName}" FontSize="16" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Position}" FontSize="13" TextColor="Gray" />
+                                <Label Text="{Binding ParentName}" FontSize="12" />
+                                <Label Text="{Binding ParentEmail}" FontSize="11" TextColor="#555" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
