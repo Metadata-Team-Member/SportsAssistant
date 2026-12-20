@@ -1,0 +1,131 @@
+name: Build and Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Resolve release tag and version
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          elif [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="v1.0.0"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and sign Android Release APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+
+          dotnet publish SportsAssist/SportsAssist.csproj \
+            -f net10.0-android \
+            -c Release \
+            -o "$RUNNER_TEMP/publish" \
+            -p:ApplicationDisplayVersion="${{ steps.meta.outputs.version }}" \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$KEYSTORE_PATH" \
+            -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+            -p:AndroidSigningKeyPass="$ANDROID_KEY_PASSWORD" \
+            -p:AndroidSigningStorePass="$ANDROID_KEYSTORE_PASSWORD"
+
+      - name: Clean up temporary keystore
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Verify APK signature and package release artifacts
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          SIGNED_APK="$(ls "$RUNNER_TEMP/publish"/*-Signed.apk | head -n 1)"
+          OUT_DIR="$RUNNER_TEMP/release-assets"
+          mkdir -p "$OUT_DIR"
+
+          APK_NAME="SportsAssist-${TAG}.apk"
+          cp "$SIGNED_APK" "$OUT_DIR/$APK_NAME"
+
+          APKSIGNER="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            CERT_INFO="$("$APKSIGNER" verify --print-certs "$OUT_DIR/$APK_NAME")"
+            echo "$CERT_INFO"
+            echo "$CERT_INFO" | grep -q "CN=SportsAssist, O=SportsAssist, C=AU"
+          else
+            echo "::warning::apksigner not found on runner"
+          fi
+
+          (cd "$OUT_DIR" && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
+          SHA256="$(cut -d' ' -f1 "$OUT_DIR/$APK_NAME.sha256")"
+          echo "apk_path=$OUT_DIR/$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha_path=$OUT_DIR/$APK_NAME.sha256" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: SportsAssist ${{ steps.meta.outputs.tag }}
+          body: |
+            ### SportsAssist ${{ steps.meta.outputs.tag }}
+
+            Signed Android Release APK (universal `arm64-v8a` + `x86_64`, offline-only, zero network permissions).
+
+            **Changes**
+            - Fixed XAML build issues across pages
+            - Disabled Android cloud/Seedvault backup (`allowBackup="false"`) to protect local player/parent records
+            - Fixed season selection matching and Copy Roster disambiguation across sports
+            - Added SQLite header validation and safe connection flushing on database restore
+            - Cleaned up orphaned attendance records when deleting a player
+            - Refreshed Home screen season count when returning from Seasons
+            - Sanitised CSV export filenames
+
+            **Verification**
+            - Asset: `${{ steps.package.outputs.apk_name }}`
+            - SHA-256: `${{ steps.package.outputs.sha256 }}`
+            - Signing certificate: `CN=SportsAssist, O=SportsAssist, C=AU`
+          files: |
+            ${{ steps.package.outputs.apk_path }}
+            ${{ steps.package.outputs.sha_path }}
