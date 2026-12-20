@@ -50,6 +50,8 @@ public class DatabaseService
                 MedicalNotes TEXT,
                 EmergencyContact TEXT,
                 UniformNotes TEXT,
+                Goals INTEGER DEFAULT 0,
+                Assists INTEGER DEFAULT 0,
                 FOREIGN KEY(SeasonId) REFERENCES Seasons(Id)
             );
 
@@ -187,7 +189,7 @@ public class DatabaseService
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT Id, SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes FROM Players WHERE SeasonId = $sid ORDER BY LastName, FirstName";
+        cmd.CommandText = "SELECT Id, SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes, Goals, Assists FROM Players WHERE SeasonId = $sid ORDER BY LastName, FirstName";
         cmd.Parameters.AddWithValue("$sid", seasonId);
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -206,7 +208,9 @@ public class DatabaseService
                 ParentPhone = reader.IsDBNull(9) ? null : reader.GetString(9),
                 MedicalNotes = reader.IsDBNull(10) ? null : reader.GetString(10),
                 EmergencyContact = reader.IsDBNull(11) ? null : reader.GetString(11),
-                UniformNotes = reader.IsDBNull(12) ? null : reader.GetString(12)
+                UniformNotes = reader.IsDBNull(12) ? null : reader.GetString(12),
+                Goals = reader.IsDBNull(13) ? 0 : reader.GetInt32(13),
+                Assists = reader.IsDBNull(14) ? 0 : reader.GetInt32(14)
             });
         }
         return list;
@@ -219,13 +223,13 @@ public class DatabaseService
         var cmd = connection.CreateCommand();
         if (player.Id == 0)
         {
-            cmd.CommandText = @"INSERT INTO Players (SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes)
-                                VALUES ($sid, $fn, $ln, $jn, $pos, $dob, $pn, $pe, $pp, $mn, $ec, $un)";
+            cmd.CommandText = @"INSERT INTO Players (SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes, Goals, Assists)
+                                VALUES ($sid, $fn, $ln, $jn, $pos, $dob, $pn, $pe, $pp, $mn, $ec, $un, $goals, $assists)";
         }
         else
         {
             cmd.CommandText = @"UPDATE Players SET FirstName=$fn, LastName=$ln, JerseyNumber=$jn, Position=$pos, DateOfBirth=$dob,
-                                ParentName=$pn, ParentEmail=$pe, ParentPhone=$pp, MedicalNotes=$mn, EmergencyContact=$ec, UniformNotes=$un WHERE Id=$id";
+                                ParentName=$pn, ParentEmail=$pe, ParentPhone=$pp, MedicalNotes=$mn, EmergencyContact=$ec, UniformNotes=$un, Goals=$goals, Assists=$assists WHERE Id=$id";
             cmd.Parameters.AddWithValue("$id", player.Id);
         }
         cmd.Parameters.AddWithValue("$sid", player.SeasonId);
@@ -240,6 +244,8 @@ public class DatabaseService
         cmd.Parameters.AddWithValue("$mn", player.MedicalNotes ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("$ec", player.EmergencyContact ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("$un", player.UniformNotes ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$goals", player.Goals);
+        cmd.Parameters.AddWithValue("$assists", player.Assists);
         cmd.ExecuteNonQuery();
     }
 

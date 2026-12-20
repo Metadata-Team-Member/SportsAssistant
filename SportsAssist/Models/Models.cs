@@ -33,6 +33,8 @@ public class Player
     public string? MedicalNotes { get; set; }
     public string? EmergencyContact { get; set; }
     public string? UniformNotes { get; set; }
+    public int Goals { get; set; }
+    public int Assists { get; set; }
 
     public string FullName => $"{FirstName} {LastName}".Trim();
 }

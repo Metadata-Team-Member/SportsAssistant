@@ -17,6 +17,10 @@
             <Entry x:Name="EmergencyEntry" Placeholder="Emergency Contact (name & phone)" />
             <Editor x:Name="MedicalEditor" Placeholder="Medical notes / allergies" HeightRequest="70" />
             <Editor x:Name="UniformEditor" Placeholder="Uniform / kit notes (size, number, etc.)" HeightRequest="60" />
+            <HorizontalStackLayout Spacing="10">
+                <Entry x:Name="GoalsEntry" Placeholder="Goals" Keyboard="Numeric" WidthRequest="80" />
+                <Entry x:Name="AssistsEntry" Placeholder="Assists" Keyboard="Numeric" WidthRequest="80" />
+            </HorizontalStackLayout>
             <Button Text="Save Player" Clicked="OnSaveClicked" BackgroundColor="#2B9348" TextColor="White" HeightRequest="50" />
         </VerticalStackLayout>
     </ScrollView>

@@ -46,6 +46,17 @@ public partial class HomePage : ContentPage
         await Navigation.PushAsync(new EventsPage(_db, selected.Id, selected.Name));
     }
 
+    private async void OnSummaryClicked(object sender, EventArgs e)
+    {
+        var seasons = _db.GetSeasons();
+        if (seasons.Count == 0) { await DisplayAlert("No Seasons", "Create a season first.", "OK"); return; }
+        var options = seasons.Select(s => $"{s.Name} ({s.SportName})").ToArray();
+        var choice = await DisplayActionSheet("Select Season", "Cancel", null, options);
+        if (choice == "Cancel" || choice == null) return;
+        var selected = seasons.First(s => choice.StartsWith(s.Name));
+        await Navigation.PushAsync(new SeasonSummaryPage(_db, selected.Id, selected.Name));
+    }
+
     private async void OnCopyRosterClicked(object sender, EventArgs e)
     {
         var seasons = _db.GetSeasons();

@@ -30,6 +30,8 @@ public partial class PlayerEditPage : ContentPage
         EmergencyEntry.Text = _player.EmergencyContact;
         MedicalEditor.Text = _player.MedicalNotes;
         UniformEditor.Text = _player.UniformNotes;
+        GoalsEntry.Text = _player.Goals.ToString();
+        AssistsEntry.Text = _player.Assists.ToString();
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
@@ -51,6 +53,8 @@ public partial class PlayerEditPage : ContentPage
         _player.EmergencyContact = EmergencyEntry.Text?.Trim();
         _player.MedicalNotes = MedicalEditor.Text?.Trim();
         _player.UniformNotes = UniformEditor.Text?.Trim();
+        _player.Goals = int.TryParse(GoalsEntry.Text, out int g) ? g : 0;
+        _player.Assists = int.TryParse(AssistsEntry.Text, out int a) ? a : 0;
 
         _db.SavePlayer(_player);
         await DisplayAlert("Saved", "Player saved.", "OK");
