@@ -8,7 +8,7 @@ Track multiple sports and seasons, manage player rosters (with parent contacts a
 - 100% local storage (SQLite on the phone)
 - No accounts, no tracking, no analytics, no internet required
 - You control all data; backup/restore is manual via file share
-- Open source under MIT (or choose your license)
+- Open source under the MIT License
 
 ## Features
 - Multiple sports & seasons
