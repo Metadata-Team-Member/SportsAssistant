@@ -32,6 +32,7 @@ public class DatabaseService
                 Year INTEGER,
                 StartDate TEXT,
                 EndDate TEXT,
+                Notes TEXT,
                 FOREIGN KEY(SportId) REFERENCES Sports(Id)
             );
 
@@ -47,6 +48,8 @@ public class DatabaseService
                 ParentEmail TEXT,
                 ParentPhone TEXT,
                 MedicalNotes TEXT,
+                EmergencyContact TEXT,
+                UniformNotes TEXT,
                 FOREIGN KEY(SeasonId) REFERENCES Seasons(Id)
             );
 
@@ -56,11 +59,24 @@ public class DatabaseService
                 Type TEXT NOT NULL,
                 Title TEXT NOT NULL,
                 Date TEXT NOT NULL,
+                Time TEXT,
+                Location TEXT,
                 Opponent TEXT,
                 OurScore INTEGER,
                 TheirScore INTEGER,
                 Notes TEXT,
                 FOREIGN KEY(SeasonId) REFERENCES Seasons(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS Attendance (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                EventId INTEGER NOT NULL,
+                PlayerId INTEGER NOT NULL,
+                Present INTEGER DEFAULT 0,
+                Note TEXT,
+                UNIQUE(EventId, PlayerId),
+                FOREIGN KEY(EventId) REFERENCES Events(Id),
+                FOREIGN KEY(PlayerId) REFERENCES Players(Id)
             );
         ";
         cmd.ExecuteNonQuery();
@@ -78,13 +94,13 @@ public class DatabaseService
     {
         var cmd = connection.CreateCommand();
         cmd.CommandText = @"
-            INSERT INTO Sports (Name) VALUES ('Soccer'), ('Basketball'), ('Netball'), ('AFL'), ('Cricket'), ('Rugby');
-            INSERT INTO Seasons (SportId, Name, Year) VALUES (1, '2026 Winter U10', 2026);
+            INSERT INTO Sports (Name) VALUES ('Soccer'), ('Basketball'), ('Netball'), ('AFL'), ('Cricket'), ('Rugby'), ('Hockey'), ('Touch Football');
+            INSERT INTO Seasons (SportId, Name, Year, Notes) VALUES (1, '2026 Winter U10', 2026, 'Sample season');
         ";
         cmd.ExecuteNonQuery();
     }
 
-    // Sports
+    // --- Sports ---
     public List<Sport> GetSports()
     {
         var list = new List<Sport>();
@@ -94,9 +110,7 @@ public class DatabaseService
         cmd.CommandText = "SELECT Id, Name FROM Sports ORDER BY Name";
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
-        {
             list.Add(new Sport { Id = reader.GetInt32(0), Name = reader.GetString(1) });
-        }
         return list;
     }
 
@@ -105,12 +119,12 @@ public class DatabaseService
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "INSERT INTO Sports (Name) VALUES ($name)";
+        cmd.CommandText = "INSERT OR IGNORE INTO Sports (Name) VALUES ($name)";
         cmd.Parameters.AddWithValue("$name", name.Trim());
         cmd.ExecuteNonQuery();
     }
 
-    // Seasons
+    // --- Seasons ---
     public List<Season> GetSeasons()
     {
         var list = new List<Season>();
@@ -118,9 +132,8 @@ public class DatabaseService
         connection.Open();
         var cmd = connection.CreateCommand();
         cmd.CommandText = @"
-            SELECT s.Id, s.SportId, s.Name, s.Year, s.StartDate, s.EndDate, sp.Name
-            FROM Seasons s
-            JOIN Sports sp ON s.SportId = sp.Id
+            SELECT s.Id, s.SportId, s.Name, s.Year, s.StartDate, s.EndDate, sp.Name, s.Notes
+            FROM Seasons s JOIN Sports sp ON s.SportId = sp.Id
             ORDER BY s.Year DESC, s.Name
         ";
         using var reader = cmd.ExecuteReader();
@@ -134,7 +147,8 @@ public class DatabaseService
                 Year = reader.IsDBNull(3) ? 0 : reader.GetInt32(3),
                 StartDate = reader.IsDBNull(4) ? null : reader.GetString(4),
                 EndDate = reader.IsDBNull(5) ? null : reader.GetString(5),
-                SportName = reader.GetString(6)
+                SportName = reader.GetString(6),
+                Notes = reader.IsDBNull(7) ? null : reader.GetString(7)
             });
         }
         return list;
@@ -145,23 +159,35 @@ public class DatabaseService
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "INSERT INTO Seasons (SportId, Name, Year, StartDate, EndDate) VALUES ($sportId, $name, $year, $start, $end)";
+        cmd.CommandText = "INSERT INTO Seasons (SportId, Name, Year, StartDate, EndDate, Notes) VALUES ($sportId, $name, $year, $start, $end, $notes)";
         cmd.Parameters.AddWithValue("$sportId", season.SportId);
         cmd.Parameters.AddWithValue("$name", season.Name);
         cmd.Parameters.AddWithValue("$year", season.Year);
         cmd.Parameters.AddWithValue("$start", season.StartDate ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("$end", season.EndDate ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$notes", season.Notes ?? (object)DBNull.Value);
         cmd.ExecuteNonQuery();
     }
 
-    // Players
+    public void UpdateSeasonNotes(int seasonId, string notes)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "UPDATE Seasons SET Notes = $notes WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$notes", notes);
+        cmd.Parameters.AddWithValue("$id", seasonId);
+        cmd.ExecuteNonQuery();
+    }
+
+    // --- Players ---
     public List<Player> GetPlayers(int seasonId)
     {
         var list = new List<Player>();
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
         var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT * FROM Players WHERE SeasonId = $sid ORDER BY LastName, FirstName";
+        cmd.CommandText = "SELECT Id, SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes FROM Players WHERE SeasonId = $sid ORDER BY LastName, FirstName";
         cmd.Parameters.AddWithValue("$sid", seasonId);
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -178,7 +204,9 @@ public class DatabaseService
                 ParentName = reader.IsDBNull(7) ? null : reader.GetString(7),
                 ParentEmail = reader.IsDBNull(8) ? null : reader.GetString(8),
                 ParentPhone = reader.IsDBNull(9) ? null : reader.GetString(9),
-                MedicalNotes = reader.IsDBNull(10) ? null : reader.GetString(10)
+                MedicalNotes = reader.IsDBNull(10) ? null : reader.GetString(10),
+                EmergencyContact = reader.IsDBNull(11) ? null : reader.GetString(11),
+                UniformNotes = reader.IsDBNull(12) ? null : reader.GetString(12)
             });
         }
         return list;
@@ -191,17 +219,13 @@ public class DatabaseService
         var cmd = connection.CreateCommand();
         if (player.Id == 0)
         {
-            cmd.CommandText = @"
-                INSERT INTO Players (SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes)
-                VALUES ($sid, $fn, $ln, $jn, $pos, $dob, $pn, $pe, $pp, $mn)
-            ";
+            cmd.CommandText = @"INSERT INTO Players (SeasonId, FirstName, LastName, JerseyNumber, Position, DateOfBirth, ParentName, ParentEmail, ParentPhone, MedicalNotes, EmergencyContact, UniformNotes)
+                                VALUES ($sid, $fn, $ln, $jn, $pos, $dob, $pn, $pe, $pp, $mn, $ec, $un)";
         }
         else
         {
-            cmd.CommandText = @"
-                UPDATE Players SET FirstName=$fn, LastName=$ln, JerseyNumber=$jn, Position=$pos, DateOfBirth=$dob,
-                ParentName=$pn, ParentEmail=$pe, ParentPhone=$pp, MedicalNotes=$mn WHERE Id=$id
-            ";
+            cmd.CommandText = @"UPDATE Players SET FirstName=$fn, LastName=$ln, JerseyNumber=$jn, Position=$pos, DateOfBirth=$dob,
+                                ParentName=$pn, ParentEmail=$pe, ParentPhone=$pp, MedicalNotes=$mn, EmergencyContact=$ec, UniformNotes=$un WHERE Id=$id";
             cmd.Parameters.AddWithValue("$id", player.Id);
         }
         cmd.Parameters.AddWithValue("$sid", player.SeasonId);
@@ -214,6 +238,8 @@ public class DatabaseService
         cmd.Parameters.AddWithValue("$pe", player.ParentEmail ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("$pp", player.ParentPhone ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("$mn", player.MedicalNotes ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$ec", player.EmergencyContact ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$un", player.UniformNotes ?? (object)DBNull.Value);
         cmd.ExecuteNonQuery();
     }
 
@@ -227,15 +253,167 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 
+    public void CopyRosterToSeason(int fromSeasonId, int toSeasonId)
+    {
+        var players = GetPlayers(fromSeasonId);
+        foreach (var p in players)
+        {
+            p.Id = 0;
+            p.SeasonId = toSeasonId;
+            SavePlayer(p);
+        }
+    }
+
+    // --- Events ---
+    public List<GameEvent> GetEvents(int seasonId)
+    {
+        var list = new List<GameEvent>();
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT Id, SeasonId, Type, Title, Date, Time, Location, Opponent, OurScore, TheirScore, Notes FROM Events WHERE SeasonId = $sid ORDER BY Date DESC";
+        cmd.Parameters.AddWithValue("$sid", seasonId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new GameEvent
+            {
+                Id = reader.GetInt32(0),
+                SeasonId = reader.GetInt32(1),
+                Type = reader.GetString(2),
+                Title = reader.GetString(3),
+                Date = reader.GetString(4),
+                Time = reader.IsDBNull(5) ? null : reader.GetString(5),
+                Location = reader.IsDBNull(6) ? null : reader.GetString(6),
+                Opponent = reader.IsDBNull(7) ? null : reader.GetString(7),
+                OurScore = reader.IsDBNull(8) ? null : reader.GetInt32(8),
+                TheirScore = reader.IsDBNull(9) ? null : reader.GetInt32(9),
+                Notes = reader.IsDBNull(10) ? null : reader.GetString(10)
+            });
+        }
+        return list;
+    }
+
+    public void SaveEvent(GameEvent ev)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        if (ev.Id == 0)
+        {
+            cmd.CommandText = @"INSERT INTO Events (SeasonId, Type, Title, Date, Time, Location, Opponent, OurScore, TheirScore, Notes)
+                                VALUES ($sid, $type, $title, $date, $time, $loc, $opp, $os, $ts, $notes)";
+        }
+        else
+        {
+            cmd.CommandText = @"UPDATE Events SET Type=$type, Title=$title, Date=$date, Time=$time, Location=$loc, Opponent=$opp,
+                                OurScore=$os, TheirScore=$ts, Notes=$notes WHERE Id=$id";
+            cmd.Parameters.AddWithValue("$id", ev.Id);
+        }
+        cmd.Parameters.AddWithValue("$sid", ev.SeasonId);
+        cmd.Parameters.AddWithValue("$type", ev.Type);
+        cmd.Parameters.AddWithValue("$title", ev.Title);
+        cmd.Parameters.AddWithValue("$date", ev.Date);
+        cmd.Parameters.AddWithValue("$time", ev.Time ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$loc", ev.Location ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$opp", ev.Opponent ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$os", ev.OurScore ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$ts", ev.TheirScore ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("$notes", ev.Notes ?? (object)DBNull.Value);
+        cmd.ExecuteNonQuery();
+    }
+
+    public void DeleteEvent(int id)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "DELETE FROM Attendance WHERE EventId = $id; DELETE FROM Events WHERE Id = $id;";
+        cmd.Parameters.AddWithValue("$id", id);
+        cmd.ExecuteNonQuery();
+    }
+
+    // --- Attendance ---
+    public List<Attendance> GetAttendance(int eventId)
+    {
+        var list = new List<Attendance>();
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT a.Id, a.EventId, a.PlayerId, a.Present, a.Note, p.FirstName || ' ' || COALESCE(p.LastName,'') , p.JerseyNumber
+            FROM Attendance a
+            JOIN Players p ON a.PlayerId = p.Id
+            WHERE a.EventId = $eid
+            ORDER BY p.LastName, p.FirstName
+        ";
+        cmd.Parameters.AddWithValue("$eid", eventId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new Attendance
+            {
+                Id = reader.GetInt32(0),
+                EventId = reader.GetInt32(1),
+                PlayerId = reader.GetInt32(2),
+                Present = reader.GetInt32(3) == 1,
+                Note = reader.IsDBNull(4) ? null : reader.GetString(4),
+                PlayerName = reader.GetString(5).Trim(),
+                JerseyNumber = reader.IsDBNull(6) ? null : reader.GetString(6)
+            });
+        }
+        return list;
+    }
+
+    public void EnsureAttendanceRows(int eventId, int seasonId)
+    {
+        var players = GetPlayers(seasonId);
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        foreach (var p in players)
+        {
+            var cmd = connection.CreateCommand();
+            cmd.CommandText = "INSERT OR IGNORE INTO Attendance (EventId, PlayerId, Present) VALUES ($eid, $pid, 0)";
+            cmd.Parameters.AddWithValue("$eid", eventId);
+            cmd.Parameters.AddWithValue("$pid", p.Id);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    public void SetAttendance(int eventId, int playerId, bool present)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "UPDATE Attendance SET Present = $present WHERE EventId = $eid AND PlayerId = $pid";
+        cmd.Parameters.AddWithValue("$present", present ? 1 : 0);
+        cmd.Parameters.AddWithValue("$eid", eventId);
+        cmd.Parameters.AddWithValue("$pid", playerId);
+        cmd.ExecuteNonQuery();
+    }
+
+    // --- Exports ---
     public string ExportRosterCsv(int seasonId)
     {
         var players = GetPlayers(seasonId);
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("Jersey,FirstName,LastName,Position,DateOfBirth,ParentName,ParentEmail,ParentPhone,MedicalNotes");
+        sb.AppendLine("Jersey,FirstName,LastName,Position,DateOfBirth,ParentName,ParentEmail,ParentPhone,EmergencyContact,MedicalNotes,UniformNotes");
         foreach (var p in players)
         {
-            sb.AppendLine($"\"{p.JerseyNumber}\",\"{p.FirstName}\",\"{p.LastName}\",\"{p.Position}\",\"{p.DateOfBirth}\",\"{p.ParentName}\",\"{p.ParentEmail}\",\"{p.ParentPhone}\",\"{p.MedicalNotes}\"");
+            sb.AppendLine($"\"{Escape(p.JerseyNumber)}\",\"{Escape(p.FirstName)}\",\"{Escape(p.LastName)}\",\"{Escape(p.Position)}\",\"{Escape(p.DateOfBirth)}\",\"{Escape(p.ParentName)}\",\"{Escape(p.ParentEmail)}\",\"{Escape(p.ParentPhone)}\",\"{Escape(p.EmergencyContact)}\",\"{Escape(p.MedicalNotes)}\",\"{Escape(p.UniformNotes)}\"");
         }
         return sb.ToString();
     }
+
+    public string ExportAttendanceCsv(int eventId)
+    {
+        var att = GetAttendance(eventId);
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Jersey,Player,Present,Note");
+        foreach (var a in att)
+            sb.AppendLine($"\"{Escape(a.JerseyNumber)}\",\"{Escape(a.PlayerName)}\",\"{(a.Present ? "Yes" : "No")}\",\"{Escape(a.Note)}\"");
+        return sb.ToString();
+    }
+
+    private static string Escape(string? s) => (s ?? "").Replace("\"", "\"\"");
 }

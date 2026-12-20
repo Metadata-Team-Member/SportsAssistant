@@ -27,7 +27,9 @@ public partial class PlayerEditPage : ContentPage
         ParentNameEntry.Text = _player.ParentName;
         ParentEmailEntry.Text = _player.ParentEmail;
         ParentPhoneEntry.Text = _player.ParentPhone;
+        EmergencyEntry.Text = _player.EmergencyContact;
         MedicalEditor.Text = _player.MedicalNotes;
+        UniformEditor.Text = _player.UniformNotes;
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
@@ -46,10 +48,12 @@ public partial class PlayerEditPage : ContentPage
         _player.ParentName = ParentNameEntry.Text?.Trim();
         _player.ParentEmail = ParentEmailEntry.Text?.Trim();
         _player.ParentPhone = ParentPhoneEntry.Text?.Trim();
+        _player.EmergencyContact = EmergencyEntry.Text?.Trim();
         _player.MedicalNotes = MedicalEditor.Text?.Trim();
+        _player.UniformNotes = UniformEditor.Text?.Trim();
 
         _db.SavePlayer(_player);
-        await DisplayAlert("Saved", "Player saved successfully.", "OK");
+        await DisplayAlert("Saved", "Player saved.", "OK");
         await Navigation.PopAsync();
     }
 }

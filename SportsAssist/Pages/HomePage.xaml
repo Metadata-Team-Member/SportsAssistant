@@ -5,30 +5,17 @@
              Title="SportsAssist">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
-            <Label Text="Kids Sports Coach Assistant" 
-                   Style="{StaticResource Headline}" 
-                   HorizontalOptions="Center" />
-            <Label Text="Track seasons, rosters, and share with parents" 
-                   HorizontalOptions="Center" 
-                   FontSize="16" />
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label Text="Kids Sports Coach Assistant" Style="{StaticResource Headline}" HorizontalOptions="Center" />
+            <Label Text="Seasons • Rosters • Games • Attendance" HorizontalOptions="Center" FontSize="15" />
 
-            <Button Text="Manage Seasons & Sports" 
-                    Clicked="OnSeasonsClicked" 
-                    BackgroundColor="#512BD4" 
-                    TextColor="White" 
-                    HeightRequest="50" />
+            <Button Text="Seasons & Sports" Clicked="OnSeasonsClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="48" />
+            <Button Text="Team Roster" Clicked="OnRosterClicked" BackgroundColor="#2B9348" TextColor="White" HeightRequest="48" />
+            <Button Text="Games & Training" Clicked="OnEventsClicked" BackgroundColor="#E07A5F" TextColor="White" HeightRequest="48" />
+            <Button Text="Copy Roster to New Season" Clicked="OnCopyRosterClicked" BackgroundColor="#3D5A80" TextColor="White" HeightRequest="48" />
 
-            <Button Text="Current Roster" 
-                    Clicked="OnRosterClicked" 
-                    BackgroundColor="#2B9348" 
-                    TextColor="White" 
-                    HeightRequest="50" />
-
-            <Label x:Name="StatusLabel" 
-                   Text="Select a season to get started" 
-                   HorizontalOptions="Center" 
-                   Margin="0,20" />
+            <Label x:Name="StatusLabel" HorizontalOptions="Center" Margin="0,15" />
+            <Label Text="Tip: All data stays on this phone. Export CSVs to share with parents." FontSize="12" TextColor="Gray" HorizontalOptions="Center" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

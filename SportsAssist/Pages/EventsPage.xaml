@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.EventsPage"
+             Title="Games & Training">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+        <Button Grid.Row="0" Text="+ Add Game or Training" Clicked="OnAddEventClicked"
+                BackgroundColor="#512BD4" TextColor="White" Margin="0,0,0,10" />
+
+        <CollectionView x:Name="EventsList" Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Attendance" BackgroundColor="#2B9348" Invoked="OnAttendanceInvoked" />
+                                <SwipeItem Text="Edit" BackgroundColor="Orange" Invoked="OnEditInvoked" />
+                                <SwipeItem Text="Delete" BackgroundColor="Red" Invoked="OnDeleteInvoked" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Frame Margin="0,4" Padding="12">
+                            <VerticalStackLayout>
+                                <HorizontalStackLayout>
+                                    <Label Text="{Binding Type}" FontAttributes="Bold" TextColor="#512BD4" />
+                                    <Label Text="{Binding Date}" Margin="10,0" />
+                                    <Label Text="{Binding Result}" HorizontalOptions="EndAndExpand" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Title}" FontSize="16" />
+                                <Label Text="{Binding Opponent}" FontSize="13" TextColor="Gray" />
+                                <Label Text="{Binding Location}" FontSize="12" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.AttendancePage"
+             Title="Attendance">
+
+    <Grid RowDefinitions="Auto,*" Padding="10">
+        <Button Grid.Row="0" Text="Export Attendance CSV" Clicked="OnExportClicked"
+                BackgroundColor="#2B9348" TextColor="White" Margin="0,0,0,10" />
+
+        <CollectionView x:Name="AttendanceList" Grid.Row="1">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Margin="0,3" Padding="10">
+                        <HorizontalStackLayout Spacing="12">
+                            <Label Text="{Binding JerseyNumber}" WidthRequest="40" VerticalOptions="Center" />
+                            <Label Text="{Binding PlayerName}" VerticalOptions="Center" HorizontalOptions="FillAndExpand" />
+                            <Switch IsToggled="{Binding Present, Mode=TwoWay}" Toggled="OnToggled" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

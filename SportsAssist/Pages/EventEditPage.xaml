@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.EventEditPage"
+             Title="Event">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Picker x:Name="TypePicker" Title="Type">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Game</x:String>
+                        <x:String>Training</x:String>
+                        <x:String>Other</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+            <Entry x:Name="TitleEntry" Placeholder="Title (e.g. vs Tigers, Tuesday Training)" />
+            <Entry x:Name="DateEntry" Placeholder="Date (YYYY-MM-DD)" />
+            <Entry x:Name="TimeEntry" Placeholder="Time (e.g. 18:00)" />
+            <Entry x:Name="LocationEntry" Placeholder="Location / Ground" />
+            <Entry x:Name="OpponentEntry" Placeholder="Opponent (for games)" />
+            <HorizontalStackLayout Spacing="10">
+                <Entry x:Name="OurScoreEntry" Placeholder="Our Score" Keyboard="Numeric" WidthRequest="100" />
+                <Entry x:Name="TheirScoreEntry" Placeholder="Their Score" Keyboard="Numeric" WidthRequest="100" />
+            </HorizontalStackLayout>
+            <Editor x:Name="NotesEditor" Placeholder="Notes (result summary, key moments, etc.)" HeightRequest="100" />
+            <Button Text="Save Event" Clicked="OnSaveClicked" BackgroundColor="#512BD4" TextColor="White" HeightRequest="50" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
