@@ -151,8 +151,16 @@ h1{font-size:clamp(2.1rem,4.8vw,3.1rem);letter-spacing:-.01em;margin-bottom:12px
 /* Checksum box */
 .checksum-box{
   background:var(--card-alt);border:1px solid var(--line);border-radius:16px;
-  padding:14px 16px;
+  padding:12px 16px;
 }
+.checksum-summary{
+  cursor:pointer;font-size:.88rem;font-weight:700;color:var(--ink-soft);
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.checksum-summary::-webkit-details-marker{display:none}
+.checksum-summary::after{content:"▸";color:var(--gold-bright);font-size:.95rem;transition:transform .15s ease}
+.checksum-box[open] .checksum-summary::after{transform:rotate(90deg)}
+.checksum-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .checksum-head{
   display:flex;align-items:center;justify-content:space-between;
   gap:12px;flex-wrap:wrap;margin-bottom:8px;

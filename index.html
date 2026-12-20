@@ -85,17 +85,20 @@
         </div>
       </dl>
 
-      <div class="checksum-box">
-        <div class="checksum-head">
-          <span class="checksum-label">APK SHA-256 Checksum</span>
-          <div class="checksum-actions">
-            <button type="button" class="btn-copy" id="copy-sha" data-sha="9f4060812c92f90a6f3594ec34b3f6e681b5e554265752418ff85cb445632669">Copy SHA-256</button>
-            <a class="sha-link" href="./downloads/SportsAssist-v1.1.0.apk.sha256">Download .sha256</a>
+      <details class="checksum-box">
+        <summary class="checksum-summary">Advanced verification (optional SHA-256 checksum)</summary>
+        <div class="checksum-body">
+          <div class="checksum-head">
+            <span class="checksum-label">APK SHA-256 Checksum</span>
+            <div class="checksum-actions">
+              <button type="button" class="btn-copy" id="copy-sha" data-sha="9f4060812c92f90a6f3594ec34b3f6e681b5e554265752418ff85cb445632669">Copy SHA-256</button>
+              <a class="sha-link" href="./downloads/SportsAssist-v1.1.0.apk.sha256">Download .sha256</a>
+            </div>
           </div>
+          <code class="checksum-code" id="sha-value">9f4060812c92f90a6f3594ec34b3f6e681b5e554265752418ff85cb445632669</code>
+          <span class="sr-only" id="copy-status" aria-live="polite"></span>
         </div>
-        <code class="checksum-code" id="sha-value">9f4060812c92f90a6f3594ec34b3f6e681b5e554265752418ff85cb445632669</code>
-        <span class="sr-only" id="copy-status" aria-live="polite"></span>
-      </div>
+      </details>
     </div>
   </div>
 </header>
