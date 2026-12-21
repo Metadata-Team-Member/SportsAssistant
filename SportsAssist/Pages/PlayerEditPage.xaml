@@ -127,6 +127,27 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Playing Time & Position Breakdown -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentTeal}" x:Name="PlayingTimeCard">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="PLAYING TIME &amp; POSITION FAIRNESS" Style="{StaticResource SectionTitle}" />
+                    <Label x:Name="PlayingTimeTotalsLabel" Text="Field: 0m  •  Bench: 0m" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentTeal}" />
+                    <Label x:Name="PlayingTimePositionsLabel" Text="Positions: No timed stints recorded yet." FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sport-Specific Accolades & End-of-Year Trophy Highlights -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Text="ACCOLADES &amp; TROPHY HIGHLIGHTS" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="+ Add" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" Padding="12,0" FontSize="12" Clicked="OnAddAccoladeClicked" />
+                    </Grid>
+                    <Label x:Name="AccoladesHintLabel" Text="Record standout plays (e.g. Best Mark, Longest Kick, Coach's Award) to help decide end-of-year trophies." FontSize="11" TextColor="{StaticResource TextMuted}" />
+                    <VerticalStackLayout x:Name="AccoladesContainer" Spacing="6" />
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Parent, Emergency & Medical -->
             <Border Style="{StaticResource DarkCard}">
                 <VerticalStackLayout Spacing="6">

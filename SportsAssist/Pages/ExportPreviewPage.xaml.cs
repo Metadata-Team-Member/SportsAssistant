@@ -1,5 +1,7 @@
 using SportsAssist.Services;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class ExportPreviewPage : ContentPage
@@ -74,7 +76,7 @@ public partial class ExportPreviewPage : ContentPage
         if (!string.IsNullOrWhiteSpace(_artifact.TextPreview))
         {
             await Clipboard.Default.SetTextAsync(_artifact.TextPreview);
-            await DisplayAlert("Copied", "Copied to clipboard — ready to paste into your parent chat.", "OK");
+            await AppDialogs.InfoAsync(this, "Copied", "Copied to clipboard — ready to paste into your parent chat.");
         }
     }
 
@@ -101,7 +103,7 @@ public partial class ExportPreviewPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Share Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Share Error", ex.Message);
         }
     }
 }

@@ -2,6 +2,8 @@ using SportsAssist.Data;
 using SportsAssist.Models;
 using System.Text.RegularExpressions;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class MedicalQuickPage : ContentPage
@@ -61,7 +63,7 @@ public partial class MedicalQuickPage : ContentPage
         var digits = ExtractPhoneNumber(raw);
         if (string.IsNullOrWhiteSpace(digits))
         {
-            await DisplayAlert("No Phone Number", $"No phone number is saved for {label}. Edit the player card to add one.", "OK");
+            await AppDialogs.InfoAsync(this, "No Phone Number", $"No phone number is saved for {label}. Edit the player card to add one.");
             return;
         }
 
@@ -70,11 +72,11 @@ public partial class MedicalQuickPage : ContentPage
             if (PhoneDialer.Default.IsSupported)
                 PhoneDialer.Default.Open(digits);
             else
-                await DisplayAlert("Phone Number", $"{label}: {digits}", "OK");
+                await AppDialogs.InfoAsync(this, "Phone Number", $"{label}: {digits}");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Dial Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Dial Error", ex.Message);
         }
     }
 

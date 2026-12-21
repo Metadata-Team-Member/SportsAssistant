@@ -66,6 +66,55 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Season Fairness & Playing Time -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentTeal}">
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="SEASON FAIRNESS &amp; PLAYING TIME" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="👀 Coach View" Style="{StaticResource SecondaryButton}" HeightRequest="34" FontSize="12" Padding="10,0" Clicked="OnCoachViewClicked" />
+                    </Grid>
+                    <Label x:Name="FairnessSummaryLabel" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Label x:Name="MostFieldLabel" FontSize="13" TextColor="{StaticResource AccentEmerald}" />
+                    <Label x:Name="LeastFieldLabel" FontSize="13" TextColor="{StaticResource AccentSky}" />
+                    <Label x:Name="MostBenchLabel" FontSize="13" TextColor="{StaticResource AccentGold}" />
+                    <VerticalStackLayout x:Name="FairnessPlayersContainer" Spacing="4" Margin="0,4,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="#162032" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,6">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0" Text="{Binding FullName}" FontSize="13" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1" Text="{Binding TimeSummaryText}" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource AccentTeal}" />
+                                        </Grid>
+                                        <Label Text="{Binding PositionBreakdown, StringFormat='Positions: {0}'}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- End-of-Year Trophies & Accolades -->
+            <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="END-OF-YEAR TROPHIES &amp; ACCOLADES" Style="{StaticResource SectionTitle}" />
+                    <Label x:Name="NoAccoladesLabel" Text="No player accolades recorded yet. Open any player card to add sport-specific highlights." FontSize="12" TextColor="{StaticResource TextMuted}" />
+                    <VerticalStackLayout x:Name="SeasonAccoladesContainer" Spacing="5">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border BackgroundColor="#162032" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,6">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding DisplayHeadline}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+                                        <Label Text="{Binding DisplaySubtitle}" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
             <!-- Tools & Backup -->
             <Border Style="{StaticResource DarkCard}">
                 <VerticalStackLayout Spacing="8">

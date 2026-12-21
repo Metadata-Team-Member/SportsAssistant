@@ -1,6 +1,8 @@
 using SportsAssist.Data;
 using SportsAssist.Models;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class EventEditPage : ContentPage
@@ -104,7 +106,7 @@ public partial class EventEditPage : ContentPage
     {
         if (string.IsNullOrWhiteSpace(TitleEntry.Text) || string.IsNullOrWhiteSpace(DateEntry.Text))
         {
-            await DisplayAlert("Required", "Title and Date are required.", "OK");
+            await AppDialogs.InfoAsync(this, "Required", "Title and Date are required.");
             return;
         }
 

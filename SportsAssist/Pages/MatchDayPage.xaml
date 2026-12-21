@@ -21,6 +21,12 @@
                     <Button Grid.Column="2" Text="↺" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="38" Padding="0" Clicked="OnResetTimerClicked" />
                     <Button Grid.Column="3" x:Name="LengthBtn" Text="15m" Style="{StaticResource SecondaryButton}" WidthRequest="52" HeightRequest="38" Padding="0" FontSize="12" Clicked="OnCycleLengthClicked" />
                 </Grid>
+
+                <!-- Quick Navigation while clock keeps running -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                    <Button Grid.Column="0" Text="🏟️ Formations" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" FontSize="12" Padding="6,0" Clicked="OnOpenFormationsClicked" />
+                    <Button Grid.Column="1" Text="👀 Coach View" BackgroundColor="{StaticResource AccentRoyal}" TextColor="{StaticResource TextOnBright}" HeightRequest="34" FontSize="12" Padding="6,0" Clicked="OnOpenCoachViewClicked" />
+                </Grid>
             </VerticalStackLayout>
         </Border>
 
@@ -30,7 +36,7 @@
                 <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
                     <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
                         <Label Text="US" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentEmerald}" HorizontalTextAlignment="Center" />
-                        <Label x:Name="OurScoreLabel" Text="0" FontSize="32" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label x:Name="OurScoreLabel" Text="0" FontSize="30" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                         <HorizontalStackLayout Spacing="4" HorizontalOptions="Center">
                             <Button Text="−1" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Us:-1" Clicked="OnScoreClicked" />
                             <Button Text="+1" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Us:1" Clicked="OnScoreClicked" />
@@ -42,7 +48,7 @@
 
                     <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
                         <Label x:Name="OppNameLabel" Text="OPPONENT" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentSky}" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
-                        <Label x:Name="TheirScoreLabel" Text="0" FontSize="32" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label x:Name="TheirScoreLabel" Text="0" FontSize="30" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                         <HorizontalStackLayout Spacing="4" HorizontalOptions="Center">
                             <Button Text="−1" Style="{StaticResource SecondaryButton}" WidthRequest="40" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Them:-1" Clicked="OnScoreClicked" />
                             <Button Text="+1" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" WidthRequest="42" HeightRequest="32" Padding="0" FontSize="11" CommandParameter="Them:1" Clicked="OnScoreClicked" />
@@ -68,6 +74,7 @@
                                 <Label Grid.Column="0" Text="{Binding FullName}" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
                                 <Label Grid.Column="1" Text="{Binding StarDisplay}" FontSize="13" TextColor="{StaticResource AccentGold}" VerticalOptions="Center" />
                             </Grid>
+                            <Label Text="{Binding PlayingTimeBadge}" FontSize="11" TextColor="{StaticResource AccentTeal}" />
                             <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
                                 <Button Grid.Column="0" Text="{Binding Goals, StringFormat='+1 GLS ({0})'}" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="Goals" Clicked="OnTapStatClicked" />
                                 <Button Grid.Column="1" Text="{Binding Assists, StringFormat='+1 AST ({0})'}" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="36" FontSize="11" Padding="2,0" CommandParameter="Assists" Clicked="OnTapStatClicked" />

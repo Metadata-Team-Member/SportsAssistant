@@ -3,6 +3,8 @@ using SportsAssist.Models;
 using SportsAssist.Services;
 using System.Globalization;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class EventsPage : ContentPage
@@ -73,7 +75,7 @@ public partial class EventsPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Map Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Map Error", ex.Message);
         }
     }
 

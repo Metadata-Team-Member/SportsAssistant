@@ -6,6 +6,24 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="12">
+            <!-- Live Match Timer Banner (visible whenever Match-Day clock is active) -->
+            <Border x:Name="LiveTimerBanner"
+                    IsVisible="False"
+                    BackgroundColor="#1E293B"
+                    Stroke="{StaticResource AccentEmerald}"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12,10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnLiveTimerBannerTapped" />
+                </Border.GestureRecognizers>
+                <Label x:Name="LiveTimerLabel"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource AccentEmerald}"
+                       HorizontalTextAlignment="Center" />
+            </Border>
+
             <!-- Active Season Selector Card -->
             <Border Style="{StaticResource DarkCard}" Stroke="{StaticResource AccentGold}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
@@ -19,18 +37,20 @@
             </Border>
 
             <!-- Primary Actions Grid -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                 <Button Grid.Row="0" Grid.Column="0" Text="🪪 Team Roster" BackgroundColor="{StaticResource AccentEmerald}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnRosterClicked" />
-                <Button Grid.Row="0" Grid.Column="1" Text="🏟️ Oval Formations" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnFormationsClicked" />
+                <Button Grid.Row="0" Grid.Column="1" Text="🏟️ Formations" BackgroundColor="{StaticResource AccentGold}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnFormationsClicked" />
 
                 <Button Grid.Row="1" Grid.Column="0" Text="📅 Games &amp; Training" BackgroundColor="{StaticResource AccentSky}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnEventsClicked" />
                 <Button Grid.Row="1" Grid.Column="1" Text="⏱️ Match-Day Live" BackgroundColor="{StaticResource AccentTeal}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnMatchDayClicked" />
 
-                <Button Grid.Row="2" Grid.Column="0" Text="🏆 Leaderboard" BackgroundColor="{StaticResource AccentRoyal}" TextColor="{StaticResource TextOnBright}" HeightRequest="54" Clicked="OnLeaderboardClicked" />
-                <Button Grid.Row="2" Grid.Column="1" Text="📊 Season Summary" Style="{StaticResource SecondaryButton}" HeightRequest="54" Clicked="OnSummaryClicked" />
+                <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="👀 Coach View — Time, Positions &amp; Stats" BackgroundColor="{StaticResource AccentRoyal}" TextColor="{StaticResource TextOnBright}" HeightRequest="50" FontAttributes="Bold" Clicked="OnCoachViewClicked" />
 
-                <Button Grid.Row="3" Grid.Column="0" Text="🍊 Parent Duties" Style="{StaticResource SecondaryButton}" HeightRequest="50" Clicked="OnDutiesClicked" />
-                <Button Grid.Row="3" Grid.Column="1" Text="✚ Medical / ICE" Style="{StaticResource DangerButton}" HeightRequest="50" Clicked="OnMedicalClicked" />
+                <Button Grid.Row="3" Grid.Column="0" Text="🏆 Leaderboard" Style="{StaticResource SecondaryButton}" HeightRequest="50" Clicked="OnLeaderboardClicked" />
+                <Button Grid.Row="3" Grid.Column="1" Text="📊 Season Summary" Style="{StaticResource SecondaryButton}" HeightRequest="50" Clicked="OnSummaryClicked" />
+
+                <Button Grid.Row="4" Grid.Column="0" Text="🍊 Parent Duties" Style="{StaticResource SecondaryButton}" HeightRequest="50" Clicked="OnDutiesClicked" />
+                <Button Grid.Row="4" Grid.Column="1" Text="✚ Medical / ICE" Style="{StaticResource DangerButton}" HeightRequest="50" Clicked="OnMedicalClicked" />
             </Grid>
 
             <!-- Management & Setup -->

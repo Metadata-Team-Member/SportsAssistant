@@ -2,6 +2,8 @@ using SportsAssist.Data;
 using SportsAssist.Models;
 using SportsAssist.Services;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class AttendancePage : ContentPage
@@ -71,7 +73,7 @@ public partial class AttendancePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Error", ex.Message);
         }
     }
 }

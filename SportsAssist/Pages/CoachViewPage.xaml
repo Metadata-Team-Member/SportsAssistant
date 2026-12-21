@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.CoachViewPage"
+             Title="Coach View">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="12" RowSpacing="8">
+
+        <!-- Row 0: Live Match Timer Banner (shown only when a match clock is active) -->
+        <Border Grid.Row="0"
+                x:Name="LiveTimerBanner"
+                IsVisible="False"
+                BackgroundColor="#1E293B"
+                Stroke="{StaticResource AccentEmerald}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 10"
+                Padding="12,8">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnLiveTimerBannerTapped" />
+            </Border.GestureRecognizers>
+            <Label x:Name="LiveTimerLabel"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="{StaticResource AccentEmerald}"
+                   HorizontalTextAlignment="Center" />
+        </Border>
+
+        <!-- Row 1: Scope Bar (This Match vs Full Season) + Quick Summary -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Label Grid.Column="0"
+                   x:Name="SubtitleLabel"
+                   FontSize="12"
+                   TextColor="{StaticResource TextSecondary}"
+                   VerticalOptions="Center"
+                   LineBreakMode="TailTruncation" />
+            <Button Grid.Column="1"
+                    x:Name="ScopeMatchBtn"
+                    Text="This Match"
+                    HeightRequest="32"
+                    Padding="10,0"
+                    FontSize="11"
+                    CornerRadius="8"
+                    IsVisible="False"
+                    Clicked="OnScopeMatchClicked" />
+            <Button Grid.Column="2"
+                    x:Name="ScopeSeasonBtn"
+                    Text="✓ Season"
+                    HeightRequest="32"
+                    Padding="10,0"
+                    FontSize="11"
+                    CornerRadius="8"
+                    IsVisible="False"
+                    Clicked="OnScopeSeasonClicked" />
+        </Grid>
+
+        <!-- Row 2: Quick 3-Tab Switcher -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+            <Button Grid.Column="0"
+                    x:Name="TabTimeBtn"
+                    Text="✓ Time &amp; Pos"
+                    HeightRequest="38"
+                    Padding="4,0"
+                    FontSize="12"
+                    CornerRadius="10"
+                    Clicked="OnTabTimeClicked" />
+            <Button Grid.Column="1"
+                    x:Name="TabStatsBtn"
+                    Text="Key Stats"
+                    HeightRequest="38"
+                    Padding="4,0"
+                    FontSize="12"
+                    CornerRadius="10"
+                    Clicked="OnTabStatsClicked" />
+            <Button Grid.Column="2"
+                    x:Name="TabAccoladesBtn"
+                    Text="Accolades"
+                    HeightRequest="38"
+                    Padding="4,0"
+                    FontSize="12"
+                    CornerRadius="10"
+                    Clicked="OnTabAccoladesClicked" />
+        </Grid>
+
+        <!-- Row 3: Fast Scannable Player List -->
+        <CollectionView Grid.Row="3" x:Name="CoachList" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="8" VerticalOptions="Center" HorizontalOptions="Center">
+                    <Label Text="No players in this season yet." FontSize="15" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    <Label Text="Add players in Team Roster to see playing time, stats, and accolades here." FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource DarkCard}"
+                            Stroke="{Binding CardStrokeHex}"
+                            StrokeThickness="{Binding CardStrokeThickness}"
+                            Padding="10"
+                            Margin="0,0,0,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPlayerRowTapped" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <Border Grid.Column="0"
+                                        BackgroundColor="#0B1120"
+                                        Stroke="{StaticResource BorderStrong}"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 6"
+                                        Padding="6,2"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Jersey}" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource AccentGold}" />
+                                </Border>
+                                <Label Grid.Column="1"
+                                       Text="{Binding PlayerName}"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       VerticalOptions="Center"
+                                       LineBreakMode="TailTruncation" />
+                                <Border Grid.Column="2"
+                                        IsVisible="{Binding HasBadge}"
+                                        BackgroundColor="{Binding BadgeBgHex}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 6"
+                                        Padding="7,2"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding BadgeText}"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource TextOnBright}" />
+                                </Border>
+                            </Grid>
+
+                            <Label Text="{Binding PrimaryLine}"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding PrimaryLineColor}" />
+
+                            <Label Text="{Binding SecondaryLine}"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   IsVisible="{Binding HasSecondaryLine}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

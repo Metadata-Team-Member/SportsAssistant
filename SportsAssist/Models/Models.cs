@@ -52,6 +52,15 @@ public class Player
     public int TotalSessions { get; set; }
     public int QuartersPlayed { get; set; }
     public string RsvpStatus { get; set; } = "Unknown";
+    public int FieldSeconds { get; set; }
+    public int BenchSeconds { get; set; }
+    public int AccoladeCount { get; set; }
+    public string PositionBreakdownText { get; set; } = string.Empty;
+    public string TopAccoladesText { get; set; } = string.Empty;
+
+    public string FieldMinutesText => SportsAssist.Services.SportProfile.FormatMinutes(FieldSeconds);
+    public string BenchMinutesText => SportsAssist.Services.SportProfile.FormatMinutes(BenchSeconds);
+    public string PlayingTimeBadge => $"On {FieldMinutesText} • Bench {BenchMinutesText}";
 
     public string FullName => $"{FirstName} {LastName}".Trim();
     public string UpperFullName => FullName.ToUpperInvariant();
@@ -260,8 +269,19 @@ public class PlayerSeasonStat
     public int AttendancePercent { get; set; }
     public int OverallRating { get; set; }
 
+    public int FieldSeconds { get; set; }
+    public int BenchSeconds { get; set; }
+    public string PositionBreakdown { get; set; } = "—";
+    public int AccoladeCount { get; set; }
+    public string AccoladesSummary { get; set; } = string.Empty;
+
     public string AttendanceText => $"{AttendancePercent}%";
     public string StarsText => MvpStars > 0 ? $"★{MvpStars}" : "0";
+    public string FieldMinutesText => SportsAssist.Services.SportProfile.FormatMinutes(FieldSeconds);
+    public string BenchMinutesText => SportsAssist.Services.SportProfile.FormatMinutes(BenchSeconds);
+    public string TimeSummaryText => $"Field {FieldMinutesText} • Bench {BenchMinutesText}";
+    public bool HasPositionBreakdown => !string.IsNullOrWhiteSpace(PositionBreakdown) && PositionBreakdown != "—";
+    public bool HasAccolades => AccoladeCount > 0;
 }
 
 public class SeasonSummaryReport
@@ -282,7 +302,12 @@ public class SeasonSummaryReport
     public string TopScorerText { get; set; } = "—";
     public string BestAttendanceText { get; set; } = "—";
     public string MvpLeaderText { get; set; } = "—";
+    public string MostFieldTimeText { get; set; } = "—";
+    public string LeastFieldTimeText { get; set; } = "—";
+    public string MostBenchTimeText { get; set; } = "—";
+    public string FairnessSummaryText { get; set; } = "Start the Match-Day timer with players on the field to track playing-time fairness.";
     public List<PlayerSeasonStat> PlayerStats { get; set; } = new();
+    public List<PlayerAccolade> Accolades { get; set; } = new();
 }
 
 public class LeaderboardEntry
@@ -305,4 +330,68 @@ public class LeaderboardEntry
         3 => "#FB923C",
         _ => "#94A3B8"
     };
+}
+
+
+public class FormationQuarterSlot
+{
+    public int Id { get; set; }
+    public int SeasonId { get; set; }
+    public int EventId { get; set; }
+    public int Quarter { get; set; }
+    public int PlayerId { get; set; }
+    public double NormX { get; set; }
+    public double NormY { get; set; }
+    public string? PositionLabel { get; set; }
+}
+
+public class PlayerStint
+{
+    public int Id { get; set; }
+    public int SeasonId { get; set; }
+    public int EventId { get; set; }
+    public int Quarter { get; set; }
+    public int PlayerId { get; set; }
+    public string ZoneLabel { get; set; } = string.Empty;
+    public bool IsBench { get; set; }
+    public int DurationSeconds { get; set; }
+    public string RecordedUtc { get; set; } = string.Empty;
+}
+
+public class PlayerPlayingTimeSummary
+{
+    public int PlayerId { get; set; }
+    public int FieldSeconds { get; set; }
+    public int BenchSeconds { get; set; }
+    public Dictionary<string, int> PositionSeconds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public string FieldMinutesDisplay => SportsAssist.Services.SportProfile.FormatMinutes(FieldSeconds);
+    public string BenchMinutesDisplay => SportsAssist.Services.SportProfile.FormatMinutes(BenchSeconds);
+
+    public string PositionBreakdownText
+    {
+        get
+        {
+            if (PositionSeconds.Count == 0) return "—";
+            return string.Join(", ", PositionSeconds
+                .OrderByDescending(kv => kv.Value)
+                .Select(kv => $"{kv.Key}: {SportsAssist.Services.SportProfile.FormatMinutes(kv.Value)}"));
+        }
+    }
+}
+
+public class PlayerAccolade
+{
+    public int Id { get; set; }
+    public int SeasonId { get; set; }
+    public int EventId { get; set; }
+    public int PlayerId { get; set; }
+    public string PlayerName { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string? Note { get; set; }
+    public string RecordedDate { get; set; } = string.Empty;
+
+    public bool HasNote => !string.IsNullOrWhiteSpace(Note);
+    public string DisplayHeadline => string.IsNullOrWhiteSpace(PlayerName) ? $"🏅 {Category}" : $"🏅 {Category} — {PlayerName}";
+    public string DisplaySubtitle => string.IsNullOrWhiteSpace(Note) ? RecordedDate : $"{Note} ({RecordedDate})";
 }

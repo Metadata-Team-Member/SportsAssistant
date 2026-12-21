@@ -1,6 +1,8 @@
 using SportsAssist.Data;
 using SportsAssist.Models;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class SeasonsPage : ContentPage
@@ -25,7 +27,7 @@ public partial class SeasonsPage : ContentPage
         if (!string.IsNullOrWhiteSpace(name))
         {
             _db.AddSport(name);
-            await DisplayAlert("Added", $"{name} added.", "OK");
+            await AppDialogs.InfoAsync(this, "Added", $"{name} added.");
         }
     }
 
@@ -34,13 +36,13 @@ public partial class SeasonsPage : ContentPage
         var sports = _db.GetSports();
         if (sports.Count == 0)
         {
-            await DisplayAlert("No Sports", "Add a sport first.", "OK");
+            await AppDialogs.InfoAsync(this, "No Sports", "Add a sport first.");
             return;
         }
 
         var sportNames = sports.Select(s => s.Name).ToArray();
-        var chosen = await DisplayActionSheet("Select Sport", "Cancel", null, sportNames);
-        if (chosen == "Cancel" || chosen == null) return;
+        var chosen = await DisplayActionSheet("Select Sport", "Close", null, sportNames);
+        if (chosen == "Close" || chosen == null) return;
 
         var sport = sports.First(s => s.Name == chosen);
         var seasonName = await DisplayPromptAsync("Season Name", "e.g. 2026 Winter U10:");
@@ -57,6 +59,6 @@ public partial class SeasonsPage : ContentPage
         });
 
         LoadSeasons();
-        await DisplayAlert("Success", "Season created.", "OK");
+        await AppDialogs.InfoAsync(this, "Success", "Season created.");
     }
 }

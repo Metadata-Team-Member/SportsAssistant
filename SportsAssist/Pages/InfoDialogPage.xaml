@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SportsAssist.Pages.InfoDialogPage"
+             BackgroundColor="#B30B1120"
+             Shell.NavBarIsVisible="False">
+
+    <Grid Padding="24" VerticalOptions="Fill" HorizontalOptions="Fill">
+        <Border VerticalOptions="Center"
+                HorizontalOptions="Fill"
+                MaximumWidthRequest="420"
+                BackgroundColor="{StaticResource BgCard}"
+                Stroke="{StaticResource AccentGold}"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 16"
+                Padding="20">
+            <VerticalStackLayout Spacing="14">
+                <Label x:Name="TitleLabel"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource TextPrimary}" />
+
+                <Label x:Name="MessageLabel"
+                       FontSize="14"
+                       LineHeight="1.25"
+                       TextColor="{StaticResource TextSecondary}" />
+
+                <Grid x:Name="ButtonsGrid" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+                    <!-- Bottom-Left: Primary OK acknowledgement button -->
+                    <Button Grid.Column="0"
+                            x:Name="OkButton"
+                            Text="✓ OK"
+                            BackgroundColor="{StaticResource AccentEmerald}"
+                            TextColor="{StaticResource TextOnBright}"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            HeightRequest="44"
+                            CornerRadius="10"
+                            Clicked="OnOkClicked" />
+
+                    <!-- Bottom-Right: Optional navigation / action button -->
+                    <Button Grid.Column="1"
+                            x:Name="ActionButton"
+                            Text="Go →"
+                            BackgroundColor="{StaticResource AccentGold}"
+                            TextColor="{StaticResource TextOnBright}"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            HeightRequest="44"
+                            CornerRadius="10"
+                            IsVisible="False"
+                            Clicked="OnActionClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -2,6 +2,8 @@ using SportsAssist.Data;
 using SportsAssist.Models;
 using SportsAssist.Services;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class DutiesPage : ContentPage
@@ -114,7 +116,7 @@ public partial class DutiesPage : ContentPage
     private async void OnSaveAllClicked(object sender, EventArgs e)
     {
         SaveAllInternal();
-        await DisplayAlert("Saved", "Parent duty roster saved.", "OK");
+        await AppDialogs.InfoAsync(this, "Saved", "Parent duty roster saved.");
     }
 
     private async void OnAddDutyClicked(object sender, EventArgs e)

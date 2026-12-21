@@ -3,6 +3,8 @@ using SportsAssist.Models;
 using System.Globalization;
 using System.Text.Json;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class MapPickerPage : ContentPage
@@ -108,7 +110,7 @@ map.on('click', function(e) {{
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Map Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Map Error", ex.Message);
         }
     }
 
@@ -204,7 +206,7 @@ map.on('click', function(e) {{
     {
         if (!_selectedLat.HasValue || !_selectedLon.HasValue)
         {
-            await DisplayAlert("Pin Required", "Search for a ground or tap anywhere on the map to drop a pin.", "OK");
+            await AppDialogs.InfoAsync(this, "Pin Required", "Search for a ground or tap anywhere on the map to drop a pin.");
             return;
         }
 

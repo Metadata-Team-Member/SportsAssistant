@@ -2,6 +2,8 @@ using SportsAssist.Data;
 using SportsAssist.Models;
 using SportsAssist.Services;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class RosterPage : ContentPage
@@ -46,7 +48,7 @@ public partial class RosterPage : ContentPage
 
         var action = await DisplayActionSheet(
             $"Add Stat for {p.FullName}",
-            "Cancel", null,
+            "Close", null,
             "+1 Goal",
             "+1 Assist",
             "+1 Tackle / Effort",
@@ -89,7 +91,8 @@ public partial class RosterPage : ContentPage
             var players = _db.GetPlayers(_seasonId);
             if (players.Count == 0)
             {
-                await DisplayAlert("No Players", "Add at least one player before exporting Player Cards.", "OK");
+                bool addNow = await AppDialogs.InfoWithActionAsync(this, "No Players Yet", "Add at least one player before exporting Player Cards.", "Add Player →");
+                if (addNow) await Navigation.PushAsync(new PlayerEditPage(_db, new Player { SeasonId = _seasonId }));
                 return;
             }
             var artifact = ExportRenderer.RenderRosterCardsPdf(_seasonName, players);
@@ -97,7 +100,7 @@ public partial class RosterPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Export Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Export Error", ex.Message);
         }
     }
 
@@ -112,7 +115,7 @@ public partial class RosterPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Export Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Export Error", ex.Message);
         }
     }
 

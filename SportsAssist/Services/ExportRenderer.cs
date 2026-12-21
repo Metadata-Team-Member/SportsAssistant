@@ -105,7 +105,9 @@ public static class ExportRenderer
         string seasonName,
         string templateName,
         List<(Player Player, double NormX, double NormY, int Quarters)> onField,
-        List<Player> bench)
+        List<Player> bench,
+        FieldSurface surface = FieldSurface.Oval,
+        int quarter = 1)
     {
         var safeName = DatabaseService.SanitizeFileName(templateName, "Formation");
         var outPath = System.IO.Path.Combine(FileSystem.CacheDirectory, $"Formation_{safeName}.png");
@@ -136,7 +138,7 @@ public static class ExportRenderer
         subPaint.SetTypeface(Typeface.DefaultBold);
 
         canvas.DrawText(templateName, W / 2f, 68f, titlePaint);
-        canvas.DrawText($"SportsAssist  •  {seasonName}", W / 2f, 112f, subPaint);
+        canvas.DrawText($"SportsAssist  •  {seasonName}  •  Q{quarter}  •  {SportProfile.GetSurfaceDisplayName(surface)}", W / 2f, 112f, subPaint);
 
         // Oval bounds
         float ovalLeft = 70f, ovalTop = 145f, ovalW = W - 140f, ovalH = 1040f;
@@ -144,50 +146,126 @@ public static class ExportRenderer
         float cx = W / 2f;
         float cy = ovalTop + ovalH / 2f;
 
-        canvas.Save();
-        using (var clipPath = new Android.Graphics.Path())
-        {
-            clipPath.AddOval(ovalRect, Android.Graphics.Path.Direction.Cw!);
-            canvas.ClipPath(clipPath);
-        }
-
-        // Striped turf
-        int stripes = 12;
-        float stripeH = ovalH / stripes;
         using var turfPaint = new AndroidPaint(PaintFlags.AntiAlias);
-        for (int i = 0; i < stripes; i++)
-        {
-            turfPaint.Color = AndroidColor.ParseColor(i % 2 == 0 ? "#15803D" : "#166534");
-            canvas.DrawRect(ovalLeft, ovalTop + i * stripeH, ovalLeft + ovalW, ovalTop + (i + 1) * stripeH + 2f, turfPaint);
-        }
-
-        // Markings
         using var linePaint = new AndroidPaint(PaintFlags.AntiAlias)
         {
-            Color = AndroidColor.Argb(220, 248, 250, 252),
+            Color = AndroidColor.Argb(225, 248, 250, 252),
             StrokeWidth = 4f
         };
         linePaint.SetStyle(AndroidPaint.Style.Stroke);
 
-        canvas.DrawLine(ovalLeft, cy, ovalLeft + ovalW, cy, linePaint);
-        float sq = Math.Min(ovalW, ovalH) * 0.30f;
-        canvas.DrawRect(cx - sq / 2f, cy - sq / 2f, cx + sq / 2f, cy + sq / 2f, linePaint);
-        canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.075f, linePaint);
+        canvas.Save();
+        using (var clipPath = new Android.Graphics.Path())
+        {
+            if (surface == FieldSurface.Oval)
+                clipPath.AddOval(ovalRect, Android.Graphics.Path.Direction.Cw!);
+            else
+                clipPath.AddRoundRect(ovalRect, 18f, 18f, Android.Graphics.Path.Direction.Cw!);
+            canvas.ClipPath(clipPath);
+        }
 
-        float arcW = ovalW * 0.72f, arcH = ovalH * 0.28f;
-        canvas.DrawOval(new AndroidRectF(cx - arcW / 2f, ovalTop - arcH * 0.42f, cx + arcW / 2f, ovalTop + arcH * 0.58f), linePaint);
-        canvas.DrawOval(new AndroidRectF(cx - arcW / 2f, ovalTop + ovalH - arcH * 0.58f, cx + arcW / 2f, ovalTop + ovalH + arcH * 0.42f), linePaint);
+        if (surface == FieldSurface.Basketball)
+        {
+            int planks = 14;
+            float plankW = ovalW / planks;
+            for (int i = 0; i < planks; i++)
+            {
+                turfPaint.Color = AndroidColor.ParseColor(i % 2 == 0 ? "#854D0E" : "#713F12");
+                canvas.DrawRect(ovalLeft + i * plankW, ovalTop, ovalLeft + (i + 1) * plankW + 2f, ovalTop + ovalH, turfPaint);
+            }
+            float keyW = ovalW * 0.34f, keyH = ovalH * 0.19f;
+            turfPaint.Color = AndroidColor.Argb(70, 15, 23, 42);
+            canvas.DrawRect(cx - keyW / 2f, ovalTop, cx + keyW / 2f, ovalTop + keyH, turfPaint);
+            canvas.DrawRect(cx - keyW / 2f, ovalTop + ovalH - keyH, cx + keyW / 2f, ovalTop + ovalH, turfPaint);
 
-        float gsW = ovalW * 0.14f, gsH = ovalH * 0.06f;
-        canvas.DrawRect(cx - gsW / 2f, ovalTop + 8f, cx + gsW / 2f, ovalTop + 8f + gsH, linePaint);
-        canvas.DrawRect(cx - gsW / 2f, ovalTop + ovalH - gsH - 8f, cx + gsW / 2f, ovalTop + ovalH - 8f, linePaint);
+            canvas.DrawLine(ovalLeft, cy, ovalLeft + ovalW, cy, linePaint);
+            canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.12f, linePaint);
+            canvas.DrawRect(cx - keyW / 2f, ovalTop, cx + keyW / 2f, ovalTop + keyH, linePaint);
+            canvas.DrawRect(cx - keyW / 2f, ovalTop + ovalH - keyH, cx + keyW / 2f, ovalTop + ovalH, linePaint);
+            float ftRad = keyW * 0.36f;
+            canvas.DrawCircle(cx, ovalTop + keyH, ftRad, linePaint);
+            canvas.DrawCircle(cx, ovalTop + ovalH - keyH, ftRad, linePaint);
+            float threeW = ovalW * 0.78f, threeH = ovalH * 0.34f;
+            canvas.DrawOval(new AndroidRectF(cx - threeW / 2f, ovalTop - threeH * 0.35f, cx + threeW / 2f, ovalTop + threeH * 0.65f), linePaint);
+            canvas.DrawOval(new AndroidRectF(cx - threeW / 2f, ovalTop + ovalH - threeH * 0.65f, cx + threeW / 2f, ovalTop + ovalH + threeH * 0.35f), linePaint);
+        }
+        else if (surface == FieldSurface.Netball)
+        {
+            float thirdH = ovalH / 3f;
+            turfPaint.Color = AndroidColor.ParseColor("#0F766E");
+            canvas.DrawRect(ovalLeft, ovalTop, ovalLeft + ovalW, ovalTop + thirdH + 2f, turfPaint);
+            turfPaint.Color = AndroidColor.ParseColor("#115E59");
+            canvas.DrawRect(ovalLeft, ovalTop + thirdH, ovalLeft + ovalW, ovalTop + thirdH * 2f + 2f, turfPaint);
+            turfPaint.Color = AndroidColor.ParseColor("#0F766E");
+            canvas.DrawRect(ovalLeft, ovalTop + thirdH * 2f, ovalLeft + ovalW, ovalTop + ovalH, turfPaint);
+
+            canvas.DrawLine(ovalLeft, ovalTop + thirdH, ovalLeft + ovalW, ovalTop + thirdH, linePaint);
+            canvas.DrawLine(ovalLeft, ovalTop + thirdH * 2f, ovalLeft + ovalW, ovalTop + thirdH * 2f, linePaint);
+            canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.08f, linePaint);
+            float gcW = ovalW * 0.56f, gcH = ovalH * 0.28f;
+            canvas.DrawOval(new AndroidRectF(cx - gcW / 2f, ovalTop - gcH / 2f, cx + gcW / 2f, ovalTop + gcH / 2f), linePaint);
+            canvas.DrawOval(new AndroidRectF(cx - gcW / 2f, ovalTop + ovalH - gcH / 2f, cx + gcW / 2f, ovalTop + ovalH + gcH / 2f), linePaint);
+        }
+        else if (surface == FieldSurface.RectanglePitch)
+        {
+            int stripes = 12;
+            float stripeH = ovalH / stripes;
+            for (int i = 0; i < stripes; i++)
+            {
+                turfPaint.Color = AndroidColor.ParseColor(i % 2 == 0 ? "#15803D" : "#166534");
+                canvas.DrawRect(ovalLeft, ovalTop + i * stripeH, ovalLeft + ovalW, ovalTop + (i + 1) * stripeH + 2f, turfPaint);
+            }
+            canvas.DrawLine(ovalLeft, cy, ovalLeft + ovalW, cy, linePaint);
+            canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.14f, linePaint);
+            float penW = ovalW * 0.52f, penH = ovalH * 0.16f;
+            canvas.DrawRect(cx - penW / 2f, ovalTop, cx + penW / 2f, ovalTop + penH, linePaint);
+            canvas.DrawRect(cx - penW / 2f, ovalTop + ovalH - penH, cx + penW / 2f, ovalTop + ovalH, linePaint);
+            float goalW = ovalW * 0.24f, goalH = ovalH * 0.06f;
+            canvas.DrawRect(cx - goalW / 2f, ovalTop, cx + goalW / 2f, ovalTop + goalH, linePaint);
+            canvas.DrawRect(cx - goalW / 2f, ovalTop + ovalH - goalH, cx + goalW / 2f, ovalTop + ovalH, linePaint);
+        }
+        else if (surface == FieldSurface.Generic)
+        {
+            int stripes = 10;
+            float stripeH = ovalH / stripes;
+            for (int i = 0; i < stripes; i++)
+            {
+                turfPaint.Color = AndroidColor.ParseColor(i % 2 == 0 ? "#15803D" : "#166534");
+                canvas.DrawRect(ovalLeft, ovalTop + i * stripeH, ovalLeft + ovalW, ovalTop + (i + 1) * stripeH + 2f, turfPaint);
+            }
+            canvas.DrawLine(ovalLeft, cy, ovalLeft + ovalW, cy, linePaint);
+            canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.12f, linePaint);
+        }
+        else
+        {
+            int stripes = 12;
+            float stripeH = ovalH / stripes;
+            for (int i = 0; i < stripes; i++)
+            {
+                turfPaint.Color = AndroidColor.ParseColor(i % 2 == 0 ? "#15803D" : "#166534");
+                canvas.DrawRect(ovalLeft, ovalTop + i * stripeH, ovalLeft + ovalW, ovalTop + (i + 1) * stripeH + 2f, turfPaint);
+            }
+            canvas.DrawLine(ovalLeft, cy, ovalLeft + ovalW, cy, linePaint);
+            float sq = Math.Min(ovalW, ovalH) * 0.30f;
+            canvas.DrawRect(cx - sq / 2f, cy - sq / 2f, cx + sq / 2f, cy + sq / 2f, linePaint);
+            canvas.DrawCircle(cx, cy, Math.Min(ovalW, ovalH) * 0.075f, linePaint);
+            float arcW = ovalW * 0.72f, arcH = ovalH * 0.28f;
+            canvas.DrawOval(new AndroidRectF(cx - arcW / 2f, ovalTop - arcH * 0.42f, cx + arcW / 2f, ovalTop + arcH * 0.58f), linePaint);
+            canvas.DrawOval(new AndroidRectF(cx - arcW / 2f, ovalTop + ovalH - arcH * 0.58f, cx + arcW / 2f, ovalTop + ovalH + arcH * 0.42f), linePaint);
+            float gsW = ovalW * 0.14f, gsH = ovalH * 0.06f;
+            canvas.DrawRect(cx - gsW / 2f, ovalTop + 8f, cx + gsW / 2f, ovalTop + 8f + gsH, linePaint);
+            canvas.DrawRect(cx - gsW / 2f, ovalTop + ovalH - gsH - 8f, cx + gsW / 2f, ovalTop + ovalH - 8f, linePaint);
+        }
 
         canvas.Restore();
 
-        // Oval outline
+        // Outer boundary outline
         linePaint.Color = AndroidColor.ParseColor("#F8FAFC");
         linePaint.StrokeWidth = 6f;
-        canvas.DrawOval(ovalRect, linePaint);
+        if (surface == FieldSurface.Oval)
+            canvas.DrawOval(ovalRect, linePaint);
+        else
+            canvas.DrawRoundRect(ovalRect, 18f, 18f, linePaint);
 
         using var dirPaint = new AndroidPaint(PaintFlags.AntiAlias)
         {
@@ -486,6 +564,58 @@ public static class ExportRenderer
         }
 
         doc.FinishPage(page);
+
+        // Page 2: Season Fairness, Position Breakdown & End-of-Year Accolades
+        var page2Info = new PdfDocument.PageInfo.Builder(PageW, PageH, 2).Create()!;
+        var page2 = doc.StartPage(page2Info)!;
+        var c2 = page2.Canvas!;
+        c2.DrawColor(AndroidColor.ParseColor("#0F172A"));
+
+        c2.DrawText($"{report.SeasonName} — Fairness & Trophies", 60f, 100f, titlePaint);
+        c2.DrawText("PLAYING TIME FAIRNESS & END-OF-YEAR ACCOLADES", 60f, 144f, goldPaint);
+
+        // Fairness summary box
+        var fBox = new AndroidRectF(60, 175, PageW - 60, 350);
+        fill.Color = AndroidColor.ParseColor("#1E293B");
+        stroke.Color = AndroidColor.ParseColor("#2DD4BF");
+        c2.DrawRoundRect(fBox, 16, 16, fill);
+        c2.DrawRoundRect(fBox, 16, 16, stroke);
+
+        c2.DrawText(report.FairnessSummaryText, 85f, 220f, textPaint);
+        c2.DrawText($"Most Field Time: {report.MostFieldTimeText}", 85f, 260f, textPaint);
+        c2.DrawText($"Least Field Time: {report.LeastFieldTimeText}", 85f, 296f, textPaint);
+        c2.DrawText($"Most Bench Time: {report.MostBenchTimeText}", 85f, 332f, textPaint);
+
+        float fy = 400f;
+        c2.DrawText("PLAYER TIME & POSITIONS", 60f, fy, goldPaint);
+        fy += 28f;
+        foreach (var s in report.PlayerStats.OrderBy(x => x.FieldSeconds).Take(14))
+        {
+            var posStr = s.PositionBreakdown.Length > 48 ? s.PositionBreakdown[..48] + "…" : s.PositionBreakdown;
+            c2.DrawText($"{s.FullName}:  Field {s.FieldMinutesText}  |  Bench {s.BenchMinutesText}  |  {posStr}", 70f, fy, mutedPaint);
+            fy += 32f;
+        }
+
+        fy += 28f;
+        c2.DrawText("END-OF-YEAR ACCOLADES & HIGHLIGHTS", 60f, fy, goldPaint);
+        fy += 32f;
+        if (report.Accolades.Count == 0)
+        {
+            c2.DrawText("No accolades recorded yet.", 70f, fy, mutedPaint);
+        }
+        else
+        {
+            foreach (var acc in report.Accolades.Take(16))
+            {
+                if (fy > PageH - 60) break;
+                var line = $"{acc.Category} — {acc.PlayerName}" + (string.IsNullOrWhiteSpace(acc.Note) ? $" ({acc.RecordedDate})" : $": {acc.Note} ({acc.RecordedDate})");
+                if (line.Length > 84) line = line[..84] + "…";
+                c2.DrawText("• " + line, 70f, fy, textPaint);
+                fy += 32f;
+            }
+        }
+
+        doc.FinishPage(page2);
         using (var fs = File.Create(pdfPath))
         {
             doc.WriteTo(fs);
@@ -621,6 +751,24 @@ public static class ExportRenderer
         DrawStat(col2X, statsTop + 74f, "AST", p.Assists.ToString());
         DrawStat(col1X, statsTop + 120f, "TCK", p.Tackles.ToString());
         DrawStat(col2X, statsTop + 120f, "MVP", p.MvpStars.ToString());
+
+        using var footPaint = new AndroidPaint(PaintFlags.AntiAlias)
+        {
+            Color = AndroidColor.ParseColor("#2DD4BF"),
+            TextSize = 18f,
+            TextAlign = AndroidPaint.Align.Center
+        };
+        footPaint.SetTypeface(Typeface.DefaultBold);
+        var timeFoot = $"FIELD {p.FieldMinutesText}  •  BENCH {p.BenchMinutesText}";
+        canvas.DrawText(timeFoot, rect.CenterX(), statsTop + 162f, footPaint);
+
+        if (!string.IsNullOrWhiteSpace(p.TopAccoladesText))
+        {
+            footPaint.Color = AndroidColor.ParseColor("#F59E0B");
+            footPaint.TextSize = 16f;
+            var accTxt = p.TopAccoladesText.Length > 34 ? p.TopAccoladesText[..34] + "…" : p.TopAccoladesText;
+            canvas.DrawText(accTxt, rect.CenterX(), statsTop + 188f, footPaint);
+        }
     }
 
     private static Bitmap? LoadPlayerBitmap(Player p)

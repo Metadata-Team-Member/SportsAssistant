@@ -1,4 +1,5 @@
 using SportsAssist.Data;
+using SportsAssist.Helpers;
 using SportsAssist.Models;
 using SportsAssist.Services;
 
@@ -43,7 +44,19 @@ public partial class SeasonSummaryPage : ContentPage
         MvpLeaderLabel.Text = $"★ Effort / MVP: {_report.MvpLeaderText}";
 
         BindableLayout.SetItemsSource(StatsContainer, _report.PlayerStats);
+
+        FairnessSummaryLabel.Text = _report.FairnessSummaryText;
+        MostFieldLabel.Text = $"▲ Most Field Time: {_report.MostFieldTimeText}";
+        LeastFieldLabel.Text = $"▼ Least Field Time: {_report.LeastFieldTimeText}";
+        MostBenchLabel.Text = $"🪑 Most Bench Time: {_report.MostBenchTimeText}";
+        BindableLayout.SetItemsSource(FairnessPlayersContainer, _report.PlayerStats.OrderBy(s => s.FieldSeconds).ThenBy(s => s.FullName).ToList());
+
+        NoAccoladesLabel.IsVisible = _report.Accolades.Count == 0;
+        BindableLayout.SetItemsSource(SeasonAccoladesContainer, _report.Accolades);
     }
+
+    private async void OnCoachViewClicked(object sender, EventArgs e)
+        => await Navigation.PushAsync(new CoachViewPage(_db, _seasonId, _seasonName));
 
     private async void OnLeaderboardClicked(object sender, EventArgs e)
         => await Navigation.PushAsync(new LeaderboardPage(_db, _seasonId, _seasonName));
@@ -60,7 +73,7 @@ public partial class SeasonSummaryPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Export Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Export Error", ex.Message);
         }
     }
 
@@ -75,7 +88,7 @@ public partial class SeasonSummaryPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Export Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Export Error", ex.Message);
         }
     }
 
@@ -87,7 +100,7 @@ public partial class SeasonSummaryPage : ContentPage
             var dbPath = _db.GetDatabasePath();
             if (!File.Exists(dbPath))
             {
-                await DisplayAlert("No Data", "No database to backup yet.", "OK");
+                await AppDialogs.InfoAsync(this, "No Data", "No database to backup yet.");
                 return;
             }
             var backupName = $"SportsAssist_Backup_{DateTime.Now:yyyyMMdd}.db";
@@ -102,7 +115,7 @@ public partial class SeasonSummaryPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Error", ex.Message);
         }
     }
 
@@ -131,16 +144,16 @@ public partial class SeasonSummaryPage : ContentPage
             var (success, error) = await _db.RestoreDatabaseAsync(stream);
             if (!success)
             {
-                await DisplayAlert("Invalid Backup", error ?? "The selected file is not a valid SQLite database backup.", "OK");
+                await AppDialogs.InfoAsync(this, "Invalid Backup", error ?? "The selected file is not a valid SQLite database backup.");
                 return;
             }
 
             LoadSummary();
-            await DisplayAlert("Restored", "Database restored successfully.", "OK");
+            await AppDialogs.InfoAsync(this, "Restored", "Database restored successfully.");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Error", ex.Message);
         }
     }
 
@@ -172,6 +185,6 @@ public partial class SeasonSummaryPage : ContentPage
             });
         }
 
-        await DisplayAlert("Done", $"Added {count} weekly training sessions.", "OK");
+        await AppDialogs.InfoAsync(this, "Done", $"Added {count} weekly training sessions.");
     }
 }

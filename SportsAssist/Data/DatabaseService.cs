@@ -139,6 +139,46 @@ public class DatabaseService
                 Notes TEXT,
                 FOREIGN KEY(EventId) REFERENCES Events(Id)
             );
+
+            CREATE TABLE IF NOT EXISTS FormationQuarterPlans (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SeasonId INTEGER NOT NULL,
+                EventId INTEGER NOT NULL DEFAULT 0,
+                Quarter INTEGER NOT NULL,
+                PlayerId INTEGER NOT NULL,
+                NormX REAL NOT NULL,
+                NormY REAL NOT NULL,
+                PositionLabel TEXT,
+                UNIQUE(SeasonId, EventId, Quarter, PlayerId),
+                FOREIGN KEY(SeasonId) REFERENCES Seasons(Id),
+                FOREIGN KEY(PlayerId) REFERENCES Players(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS PlayerStints (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SeasonId INTEGER NOT NULL,
+                EventId INTEGER NOT NULL DEFAULT 0,
+                Quarter INTEGER NOT NULL,
+                PlayerId INTEGER NOT NULL,
+                ZoneLabel TEXT NOT NULL,
+                IsBench INTEGER NOT NULL DEFAULT 0,
+                DurationSeconds INTEGER NOT NULL DEFAULT 0,
+                RecordedUtc TEXT NOT NULL,
+                FOREIGN KEY(SeasonId) REFERENCES Seasons(Id),
+                FOREIGN KEY(PlayerId) REFERENCES Players(Id)
+            );
+
+            CREATE TABLE IF NOT EXISTS PlayerAccolades (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                SeasonId INTEGER NOT NULL,
+                EventId INTEGER NOT NULL DEFAULT 0,
+                PlayerId INTEGER NOT NULL,
+                Category TEXT NOT NULL,
+                Note TEXT,
+                RecordedDate TEXT NOT NULL,
+                FOREIGN KEY(SeasonId) REFERENCES Seasons(Id),
+                FOREIGN KEY(PlayerId) REFERENCES Players(Id)
+            );
         ";
         cmd.ExecuteNonQuery();
 
@@ -154,6 +194,7 @@ public class DatabaseService
         EnsureColumnExists(connection, "Events", "Longitude", "REAL");
 
         EnsureColumnExists(connection, "Attendance", "RsvpStatus", "TEXT DEFAULT 'Unknown'");
+        EnsureColumnExists(connection, "FormationQuarterPlans", "PositionLabel", "TEXT");
 
         // Seed if empty
         cmd.CommandText = "SELECT COUNT(*) FROM Sports";
@@ -278,6 +319,9 @@ public class DatabaseService
     {
         var list = new List<Player>();
         var attMap = GetPlayerAttendanceMap(seasonId);
+        var stintMap = GetPlayerStintSummaries(seasonId, 0);
+        var accolades = GetPlayerAccolades(seasonId);
+        var accByPlayer = accolades.GroupBy(a => a.PlayerId).ToDictionary(g => g.Key, g => g.ToList());
 
         using var connection = new SqliteConnection($"Data Source={_dbPath}");
         connection.Open();
@@ -322,7 +366,14 @@ public class DatabaseService
                 MvpStars = reader.IsDBNull(20) ? 0 : reader.GetInt32(20),
                 AttendedSessions = att.Present,
                 TotalSessions = att.Total,
-                AttendancePercent = attPct
+                AttendancePercent = attPct,
+                FieldSeconds = stintMap.TryGetValue(id, out var st) ? st.FieldSeconds : 0,
+                BenchSeconds = stintMap.TryGetValue(id, out var st2) ? st2.BenchSeconds : 0,
+                PositionBreakdownText = stintMap.TryGetValue(id, out var st3) ? st3.PositionBreakdownText : "—",
+                AccoladeCount = accByPlayer.TryGetValue(id, out var al) ? al.Count : 0,
+                TopAccoladesText = accByPlayer.TryGetValue(id, out var al2)
+                    ? string.Join(" • ", al2.Take(3).Select(a => a.Category))
+                    : ""
             });
         }
         return list;
@@ -1069,7 +1120,12 @@ public class DatabaseService
             AttendedSessions = p.AttendedSessions,
             TotalSessions = p.TotalSessions,
             AttendancePercent = p.AttendancePercent,
-            OverallRating = p.OverallRating
+            OverallRating = p.OverallRating,
+            FieldSeconds = p.FieldSeconds,
+            BenchSeconds = p.BenchSeconds,
+            PositionBreakdown = string.IsNullOrWhiteSpace(p.PositionBreakdownText) ? "—" : p.PositionBreakdownText,
+            AccoladeCount = p.AccoladeCount,
+            AccoladesSummary = p.TopAccoladesText
         })
         .OrderByDescending(s => s.Goals)
         .ThenByDescending(s => s.Assists)
@@ -1091,6 +1147,24 @@ public class DatabaseService
         if (mvp != null && (mvp.MvpStars > 0 || mvp.Tackles > 0))
             mvpLeader = $"{mvp.FullName} — ★{mvp.MvpStars} ({mvp.Tackles} TCK)";
 
+        var seasonAccolades = GetPlayerAccolades(seasonId);
+        string mostField = "—", leastField = "—", mostBench = "—";
+        string fairnessSummary = "Start the Match-Day timer with players on the field to track playing-time fairness.";
+        var withTime = stats.Where(s => s.FieldSeconds > 0 || s.BenchSeconds > 0).ToList();
+        if (withTime.Count > 0)
+        {
+            var topF = withTime.OrderByDescending(s => s.FieldSeconds).First();
+            var lowF = withTime.OrderBy(s => s.FieldSeconds).First();
+            var topB = withTime.OrderByDescending(s => s.BenchSeconds).First();
+            mostField = $"{topF.FullName} ({topF.FieldMinutesText})";
+            leastField = $"{lowF.FullName} ({lowF.FieldMinutesText})";
+            mostBench = topB.BenchSeconds > 0 ? $"{topB.FullName} ({topB.BenchMinutesText})" : "None";
+            int spreadMins = (int)Math.Round((topF.FieldSeconds - lowF.FieldSeconds) / 60.0);
+            fairnessSummary = spreadMins <= 5
+                ? $"Great balance! Field time spread is only {spreadMins}m across tracked players."
+                : $"Field time spread is {spreadMins}m — check Coach View to give lower-time players extra runs.";
+        }
+
         return new SeasonSummaryReport
         {
             SeasonName = seasonName,
@@ -1108,7 +1182,12 @@ public class DatabaseService
             TopScorerText = topScorer,
             BestAttendanceText = bestAtt,
             MvpLeaderText = mvpLeader,
-            PlayerStats = stats
+            MostFieldTimeText = mostField,
+            LeastFieldTimeText = leastField,
+            MostBenchTimeText = mostBench,
+            FairnessSummaryText = fairnessSummary,
+            PlayerStats = stats,
+            Accolades = seasonAccolades
         };
     }
 
@@ -1155,18 +1234,313 @@ public class DatabaseService
         var report = BuildSeasonSummary(seasonId, seasonName);
         var lines = new List<string>
         {
-            "Player,Jersey,Position,Rating,Games,AttendancePct,Goals,Assists,Tackles,MvpStars"
+            "Player,Jersey,Position,Rating,Games,AttendancePct,Goals,Assists,Tackles,MvpStars,FieldMins,BenchMins,PositionBreakdown,AccoladesCount,Accolades"
         };
         foreach (var s in report.PlayerStats)
         {
             lines.Add(string.Join(",",
                 CsvEscape(s.FullName), CsvEscape(s.JerseyNumber), CsvEscape(s.Position),
-                s.OverallRating, s.GamesPlayed, s.AttendancePercent, s.Goals, s.Assists, s.Tackles, s.MvpStars));
+                s.OverallRating, s.GamesPlayed, s.AttendancePercent, s.Goals, s.Assists, s.Tackles, s.MvpStars,
+                Math.Round(s.FieldSeconds / 60.0, 1), Math.Round(s.BenchSeconds / 60.0, 1),
+                CsvEscape(s.PositionBreakdown), s.AccoladeCount, CsvEscape(s.AccoladesSummary)));
         }
         return string.Join(Environment.NewLine, lines);
     }
 
-    // --- Backup & Restore ---
+    // --- Event lookup by Id ---
+    public GameEvent? GetEventById(int eventId)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT Id, SeasonId, Type, Title, Date, Time, Location, Latitude, Longitude, Opponent, OurScore, TheirScore, Notes
+            FROM Events WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$id", eventId);
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read()) return null;
+        return new GameEvent
+        {
+            Id = reader.GetInt32(0),
+            SeasonId = reader.GetInt32(1),
+            Type = reader.GetString(2),
+            Title = reader.GetString(3),
+            Date = reader.GetString(4),
+            Time = reader.IsDBNull(5) ? null : reader.GetString(5),
+            Location = reader.IsDBNull(6) ? null : reader.GetString(6),
+            Latitude = reader.IsDBNull(7) ? null : reader.GetDouble(7),
+            Longitude = reader.IsDBNull(8) ? null : reader.GetDouble(8),
+            Opponent = reader.IsDBNull(9) ? null : reader.GetString(9),
+            OurScore = reader.IsDBNull(10) ? null : reader.GetInt32(10),
+            TheirScore = reader.IsDBNull(11) ? null : reader.GetInt32(11),
+            Notes = reader.IsDBNull(12) ? null : reader.GetString(12)
+        };
+    }
+
+    // --- Per-Quarter Formation Plans (Q1-Q4) ---
+    public Dictionary<int, List<FormationQuarterSlot>> GetAllQuarterPlans(int seasonId, int eventId = 0)
+    {
+        var result = new Dictionary<int, List<FormationQuarterSlot>>
+        {
+            [1] = new(), [2] = new(), [3] = new(), [4] = new()
+        };
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            SELECT Id, SeasonId, EventId, Quarter, PlayerId, NormX, NormY, PositionLabel
+            FROM FormationQuarterPlans
+            WHERE SeasonId = $seasonId AND EventId = $eventId
+            ORDER BY Quarter, Id";
+        cmd.Parameters.AddWithValue("$seasonId", seasonId);
+        cmd.Parameters.AddWithValue("$eventId", eventId);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            int q = Math.Clamp(reader.GetInt32(3), 1, 4);
+            result[q].Add(new FormationQuarterSlot
+            {
+                Id = reader.GetInt32(0),
+                SeasonId = reader.GetInt32(1),
+                EventId = reader.GetInt32(2),
+                Quarter = q,
+                PlayerId = reader.GetInt32(4),
+                NormX = reader.GetDouble(5),
+                NormY = reader.GetDouble(6),
+                PositionLabel = reader.IsDBNull(7) ? null : reader.GetString(7)
+            });
+        }
+        return result;
+    }
+
+    public List<FormationQuarterSlot> GetQuarterPlan(int seasonId, int eventId, int quarter)
+    {
+        var all = GetAllQuarterPlans(seasonId, eventId);
+        return all.TryGetValue(Math.Clamp(quarter, 1, 4), out var list) ? list : new List<FormationQuarterSlot>();
+    }
+
+    public void SaveQuarterPlan(int seasonId, int eventId, int quarter, IEnumerable<FormationQuarterSlot> slots)
+    {
+        quarter = Math.Clamp(quarter, 1, 4);
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        using var tx = connection.BeginTransaction();
+
+        var del = connection.CreateCommand();
+        del.Transaction = tx;
+        del.CommandText = "DELETE FROM FormationQuarterPlans WHERE SeasonId = $seasonId AND EventId = $eventId AND Quarter = $q";
+        del.Parameters.AddWithValue("$seasonId", seasonId);
+        del.Parameters.AddWithValue("$eventId", eventId);
+        del.Parameters.AddWithValue("$q", quarter);
+        del.ExecuteNonQuery();
+
+        foreach (var s in slots)
+        {
+            var ins = connection.CreateCommand();
+            ins.Transaction = tx;
+            ins.CommandText = @"
+                INSERT INTO FormationQuarterPlans (SeasonId, EventId, Quarter, PlayerId, NormX, NormY, PositionLabel)
+                VALUES ($seasonId, $eventId, $q, $pid, $x, $y, $pos)
+                ON CONFLICT(SeasonId, EventId, Quarter, PlayerId)
+                DO UPDATE SET NormX = excluded.NormX, NormY = excluded.NormY, PositionLabel = excluded.PositionLabel";
+            ins.Parameters.AddWithValue("$seasonId", seasonId);
+            ins.Parameters.AddWithValue("$eventId", eventId);
+            ins.Parameters.AddWithValue("$q", quarter);
+            ins.Parameters.AddWithValue("$pid", s.PlayerId);
+            ins.Parameters.AddWithValue("$x", s.NormX);
+            ins.Parameters.AddWithValue("$y", s.NormY);
+            ins.Parameters.AddWithValue("$pos", (object?)s.PositionLabel ?? DBNull.Value);
+            ins.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+    }
+
+    // --- Live Playing-Time Stints (Field, Position & Bench) ---
+    public void RecordPlayerStintsBatch(int seasonId, int eventId, int quarter, IEnumerable<(int PlayerId, string ZoneLabel, bool IsBench, int DurationSeconds)> stints)
+    {
+        var items = stints.Where(x => x.DurationSeconds > 0).ToList();
+        if (items.Count == 0) return;
+
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        using var tx = connection.BeginTransaction();
+        var nowUtc = DateTimeOffset.UtcNow.ToString("O");
+
+        foreach (var item in items)
+        {
+            var cmd = connection.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = @"
+                INSERT INTO PlayerStints (SeasonId, EventId, Quarter, PlayerId, ZoneLabel, IsBench, DurationSeconds, RecordedUtc)
+                VALUES ($sid, $eid, $q, $pid, $zone, $bench, $dur, $utc)";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+            cmd.Parameters.AddWithValue("$eid", eventId);
+            cmd.Parameters.AddWithValue("$q", quarter);
+            cmd.Parameters.AddWithValue("$pid", item.PlayerId);
+            cmd.Parameters.AddWithValue("$zone", item.ZoneLabel);
+            cmd.Parameters.AddWithValue("$bench", item.IsBench ? 1 : 0);
+            cmd.Parameters.AddWithValue("$dur", item.DurationSeconds);
+            cmd.Parameters.AddWithValue("$utc", nowUtc);
+            cmd.ExecuteNonQuery();
+        }
+        tx.Commit();
+    }
+
+    public Dictionary<int, PlayerPlayingTimeSummary> GetPlayerStintSummaries(int seasonId, int eventId = 0)
+    {
+        var map = new Dictionary<int, PlayerPlayingTimeSummary>();
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        if (eventId > 0)
+        {
+            cmd.CommandText = @"
+                SELECT PlayerId, ZoneLabel, IsBench, SUM(DurationSeconds)
+                FROM PlayerStints
+                WHERE SeasonId = $sid AND EventId = $eid
+                GROUP BY PlayerId, ZoneLabel, IsBench";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+            cmd.Parameters.AddWithValue("$eid", eventId);
+        }
+        else
+        {
+            cmd.CommandText = @"
+                SELECT PlayerId, ZoneLabel, IsBench, SUM(DurationSeconds)
+                FROM PlayerStints
+                WHERE SeasonId = $sid
+                GROUP BY PlayerId, ZoneLabel, IsBench";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+        }
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            int pid = reader.GetInt32(0);
+            string zone = reader.IsDBNull(1) ? "Field" : reader.GetString(1);
+            bool isBench = reader.GetInt32(2) != 0;
+            int secs = reader.IsDBNull(3) ? 0 : reader.GetInt32(3);
+
+            if (!map.TryGetValue(pid, out var sum))
+            {
+                sum = new PlayerPlayingTimeSummary { PlayerId = pid };
+                map[pid] = sum;
+            }
+
+            if (isBench)
+            {
+                sum.BenchSeconds += secs;
+            }
+            else
+            {
+                sum.FieldSeconds += secs;
+                sum.PositionSeconds[zone] = sum.PositionSeconds.TryGetValue(zone, out var cur) ? cur + secs : secs;
+            }
+        }
+        return map;
+    }
+
+    public void ResetStints(int seasonId, int eventId = 0)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        if (eventId > 0)
+        {
+            cmd.CommandText = "DELETE FROM PlayerStints WHERE SeasonId = $sid AND EventId = $eid";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+            cmd.Parameters.AddWithValue("$eid", eventId);
+        }
+        else
+        {
+            cmd.CommandText = "DELETE FROM PlayerStints WHERE SeasonId = $sid";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+        }
+        cmd.ExecuteNonQuery();
+    }
+
+    // --- Sport-Specific Player Accolades ---
+    public List<PlayerAccolade> GetPlayerAccolades(int seasonId, int playerId = 0)
+    {
+        var list = new List<PlayerAccolade>();
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        if (playerId > 0)
+        {
+            cmd.CommandText = @"
+                SELECT a.Id, a.SeasonId, a.EventId, a.PlayerId,
+                       COALESCE(p.FirstName || ' ' || COALESCE(p.LastName, ''), ''),
+                       a.Category, a.Note, a.RecordedDate
+                FROM PlayerAccolades a
+                LEFT JOIN Players p ON a.PlayerId = p.Id
+                WHERE a.SeasonId = $sid AND a.PlayerId = $pid
+                ORDER BY a.RecordedDate DESC, a.Id DESC";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+            cmd.Parameters.AddWithValue("$pid", playerId);
+        }
+        else
+        {
+            cmd.CommandText = @"
+                SELECT a.Id, a.SeasonId, a.EventId, a.PlayerId,
+                       COALESCE(p.FirstName || ' ' || COALESCE(p.LastName, ''), ''),
+                       a.Category, a.Note, a.RecordedDate
+                FROM PlayerAccolades a
+                LEFT JOIN Players p ON a.PlayerId = p.Id
+                WHERE a.SeasonId = $sid
+                ORDER BY a.RecordedDate DESC, a.Id DESC";
+            cmd.Parameters.AddWithValue("$sid", seasonId);
+        }
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            list.Add(new PlayerAccolade
+            {
+                Id = reader.GetInt32(0),
+                SeasonId = reader.GetInt32(1),
+                EventId = reader.GetInt32(2),
+                PlayerId = reader.GetInt32(3),
+                PlayerName = reader.GetString(4).Trim(),
+                Category = reader.GetString(5),
+                Note = reader.IsDBNull(6) ? null : reader.GetString(6),
+                RecordedDate = reader.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public int AddPlayerAccolade(PlayerAccolade acc)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = @"
+            INSERT INTO PlayerAccolades (SeasonId, EventId, PlayerId, Category, Note, RecordedDate)
+            VALUES ($sid, $eid, $pid, $cat, $note, $dt);
+            SELECT last_insert_rowid();";
+        cmd.Parameters.AddWithValue("$sid", acc.SeasonId);
+        cmd.Parameters.AddWithValue("$eid", acc.EventId);
+        cmd.Parameters.AddWithValue("$pid", acc.PlayerId);
+        cmd.Parameters.AddWithValue("$cat", acc.Category.Trim());
+        cmd.Parameters.AddWithValue("$note", (object?)acc.Note?.Trim() ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("$dt", string.IsNullOrWhiteSpace(acc.RecordedDate)
+            ? DateTime.Today.ToString("yyyy-MM-dd")
+            : acc.RecordedDate);
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
+
+    public void DeletePlayerAccolade(int accoladeId)
+    {
+        using var connection = new SqliteConnection($"Data Source={_dbPath}");
+        connection.Open();
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "DELETE FROM PlayerAccolades WHERE Id = $id";
+        cmd.Parameters.AddWithValue("$id", accoladeId);
+        cmd.ExecuteNonQuery();
+    }
+
+        // --- Backup & Restore ---
     public string GetDatabasePath() => _dbPath;
 
     public void FlushConnections() => SqliteConnection.ClearAllPools();

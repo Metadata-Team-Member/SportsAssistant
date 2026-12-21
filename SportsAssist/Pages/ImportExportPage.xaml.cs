@@ -1,6 +1,8 @@
 using SportsAssist.Data;
 using SportsAssist.Services;
 
+using SportsAssist.Helpers;
+
 namespace SportsAssist.Pages;
 
 public partial class ImportExportPage : ContentPage
@@ -44,7 +46,7 @@ public partial class ImportExportPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Error", ex.Message);
         }
     }
 
@@ -85,7 +87,7 @@ public partial class ImportExportPage : ContentPage
 
             if (parsed.TotalItems == 0)
             {
-                await DisplayAlert("Nothing Found", "No valid Players, Events, Grounds, or Duties rows were detected in that file.", "OK");
+                await AppDialogs.InfoAsync(this, "Nothing Found", "No valid Players, Events, Grounds, or Duties rows were detected in that file.");
                 return;
             }
 
@@ -111,7 +113,7 @@ public partial class ImportExportPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Import Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Import Error", ex.Message);
         }
     }
 
@@ -130,17 +132,16 @@ public partial class ImportExportPage : ContentPage
             _pendingImport = null;
             PreviewCard.IsVisible = false;
 
-            await DisplayAlert("Import Complete",
+            await AppDialogs.InfoAsync(this, "Import Complete",
                 $"Imported into {_seasonName}:\n" +
                 $"• Added {res.AddedPlayers} player(s)" + (res.UpdatedPlayers > 0 ? $" (updated {res.UpdatedPlayers})" : "") + "\n" +
                 $"• Added {res.AddedEvents} event(s)\n" +
                 $"• Added {res.AddedGrounds} ground(s)\n" +
-                $"• Added {res.AddedDuties} duty item(s)",
-                "OK");
+                $"• Added {res.AddedDuties} duty item(s)");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Import Error", ex.Message, "OK");
+            await AppDialogs.InfoAsync(this, "Import Error", ex.Message);
         }
     }
 }

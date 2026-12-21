@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SportsAssist.Data;
+using SportsAssist.Services;
 
 namespace SportsAssist;
 
@@ -17,6 +18,7 @@ public static class MauiProgram
             });
 
         builder.Services.AddSingleton<DatabaseService>();
+        builder.Services.AddSingleton<MatchClockService>();
 
 #if DEBUG
         builder.Logging.AddDebug();
